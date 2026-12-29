@@ -1877,7 +1877,15 @@
         }
 
         // --- 5. THREE.JS r164 SHOWROOM, ROOMENVIRONMENT & GLB LOADER ---
+        const isTouchMobileOrIPad =
+            /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') ||
+            (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+        const MAX_SAFE_DPR = isTouchMobileOrIPad ? 1.5 : 2.0;
+
         let scene, camera, renderer, gltfLoader;
+        function requestShadowUpdate() {
+            if (renderer && renderer.shadowMap) renderer.shadowMap.needsUpdate = true;
+        }
         let studioEnvRT = null;
         let carRoot = null;
         let wheelGroups = [];
@@ -1923,11 +1931,13 @@
             renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
             const initW = Math.max(1, container.clientWidth);
             const initH = Math.max(1, container.clientHeight);
-            const initDpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, 2, 3840 / initW, 2160 / initH));
+            const initDpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, MAX_SAFE_DPR, 3840 / initW, 2160 / initH));
             renderer.setPixelRatio(initDpr);
             renderer.setSize(initW, initH, false);
             renderer.shadowMap.enabled = true;
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.shadowMap.autoUpdate = false;
+            renderer.shadowMap.needsUpdate = true;
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
             renderer.toneMappingExposure = 1.05;
             renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1951,6 +1961,7 @@
                 onViewportResize();
                 if (activeMeshMode === 'glb') applyCustomizationsToGLB();
                 else rebuildProceduralCar();
+                requestShadowUpdate();
             }, false);
 
             // Sketchfab-grade HDR RoomEnvironment reflections
@@ -1973,8 +1984,9 @@
             keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
             keyLight.position.set(5.5, 9.5, 6.5);
             keyLight.castShadow = true;
-            keyLight.shadow.mapSize.width = 2048;
-            keyLight.shadow.mapSize.height = 2048;
+            const shadowRes = isTouchMobileOrIPad ? 1024 : 2048;
+            keyLight.shadow.mapSize.width = shadowRes;
+            keyLight.shadow.mapSize.height = shadowRes;
             keyLight.shadow.camera.near = 1;
             keyLight.shadow.camera.far = 26;
             keyLight.shadow.camera.left = -4.8;
@@ -2086,8 +2098,8 @@
             if (!container || !renderer || !camera) return;
             const w = Math.max(1, container.clientWidth);
             const h = Math.max(1, container.clientHeight);
-            // Cap backing renderbuffer size safely so browser zoom-out never exceeds GPU limits
-            const safeDpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, 2, 3840 / w, 2160 / h));
+            // Cap backing renderbuffer size safely so browser zoom-out and iPad Retina never stall the GPU
+            const safeDpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, MAX_SAFE_DPR, 3840 / w, 2160 / h));
             renderer.setPixelRatio(safeDpr);
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
@@ -2649,6 +2661,7 @@
 
             rebuildUnderglowForCar();
             rebuildExteriorLightingForCar();
+            requestShadowUpdate();
         }
 
         function createUnderglowTexture(hex) {
@@ -3248,9 +3261,11 @@
 
             gltfScene.traverse(obj => {
                 if (!obj.isMesh || !obj.visible) return;
-                // Keep embedded baked floor shadow non-casting
-                const isShadowPlane = obj.name && /shadow/i.test(obj.name) || (obj.material && obj.material.name && /shadow/i.test(obj.material.name));
-                obj.castShadow = !isShadowPlane;
+                // Keep embedded baked floor shadows and transparent glass lenses out of the shadow map pass
+                const matNmJoin = (Array.isArray(obj.material) ? obj.material : [obj.material])
+                    .map(mt => (mt && mt.name) ? mt.name : '').join(' ');
+                const skipShadow = /shadow|glass_headlight|lamp_glass|glass_lights|logo_glass/i.test((obj.name || '') + ' ' + matNmJoin);
+                obj.castShadow = !skipShadow;
                 obj.receiveShadow = true;
 
                 // Replace factory / third-party license plates with crisp TESLE Studio plate
@@ -3273,15 +3288,32 @@
                 const upgraded = mats.map(srcMat => {
                     if (!srcMat) return srcMat;
                     if (!matMap.has(srcMat)) {
-                        let mat = srcMat;
-                        if (srcMat.isMeshStandardMaterial && !srcMat.isMeshPhysicalMaterial) {
+                        const mName = srcMat.name || ('Material ' + (matCounter + 1));
+                        const lowName = mName.toLowerCase();
+                        // Keep matte/rubber/plastic/disc meshes on lightweight MeshStandardMaterial (huge iPad Safari GPU win!)
+                        const isMatteUtility = /rubber|tire|tyre|iron_clean|black\.00|black222|black_base|^black$|04_-_default|brake|rotor|disc|underbody|plastic_exterior|tpo|shadow/i.test(lowName);
+                        let mat;
+                        if (isMatteUtility && (srcMat.isMeshPhysicalMaterial || srcMat.isMeshStandardMaterial)) {
+                            mat = new THREE.MeshStandardMaterial();
+                            THREE.MeshStandardMaterial.prototype.copy.call(mat, srcMat);
+                            mat.userData = { ...(srcMat.userData || {}) };
+                        } else if (srcMat.isMeshStandardMaterial && !srcMat.isMeshPhysicalMaterial) {
                             mat = new THREE.MeshPhysicalMaterial();
                             THREE.MeshStandardMaterial.prototype.copy.call(mat, srcMat);
                             mat.userData = { ...(srcMat.userData || {}) };
                         } else {
                             mat = srcMat.clone();
                         }
-                        const mName = srcMat.name || ('Material ' + (matCounter + 1));
+
+                        // Disable KHR_materials_transmission (prevents full-scene 2nd MSAA render pass + mipmap lag on iPad Safari!)
+                        if ('transmission' in mat && mat.transmission > 0) {
+                            mat.transmission = 0;
+                            if ('thickness' in mat) mat.thickness = 0;
+                            mat.transparent = true;
+                            mat.opacity = Math.min(mat.opacity !== undefined ? mat.opacity : 0.30, 0.32);
+                            mat.roughness = Math.min(mat.roughness !== undefined ? mat.roughness : 0.08, 0.08);
+                        }
+
                         fixGodotExportedMaterial(mat, mName);
 
                         const id = 'mat_' + (matCounter++);
@@ -4463,6 +4495,7 @@
             scene.add(carRoot);
             updateCabinGlassVisibility();
             updateMeshStatusPill();
+            requestShadowUpdate();
         }
 
         function applyEnvironment() {
@@ -4541,6 +4574,7 @@
             if (launchBtn) launchBtn.disabled = false;
             if (speedLinesGroup) speedLinesGroup.visible = false;
             if (carRoot) carRoot.rotation.x = 0;
+            requestShadowUpdate();
             clearTimeout(launchOverlayTimeout);
             launchOverlayTimeout = setTimeout(() => {
                 if (!isLaunching) document.getElementById('launch-overlay').classList.add('hidden');
@@ -4568,6 +4602,7 @@
                 });
 
                 if (carRoot) carRoot.rotation.x = -0.022 * Math.sin(progress * Math.PI);
+                requestShadowUpdate();
                 if (speedLinesGroup) {
                     speedLinesGroup.children.forEach(line => {
                         line.position.z -= (22 + eased * 55) * dt;
