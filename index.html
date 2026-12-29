@@ -97,13 +97,16 @@
             transition: flex-basis 0.28s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        /* Mobile expanded 3D viewport mode */
-        #app-shell.viewport-expanded #viewport-pane {
-            flex: 1 1 82%;
+        /* Fullscreen 3D showroom mode (collapses Customizer panel across Desktop, iPad & Mobile) */
+        #app-shell.customizer-hidden #viewport-pane {
+            flex: 1 1 100% !important;
+            width: 100% !important;
+            height: 100% !important;
+            min-height: 100% !important;
         }
 
-        #app-shell.viewport-expanded #studio-pane {
-            flex: 0 0 18%;
+        #app-shell.customizer-hidden #studio-pane {
+            display: none !important;
         }
 
         /* Tablet portrait */
@@ -124,16 +127,14 @@
                 flex-direction: row;
             }
 
-            #viewport-pane,
-            #app-shell.viewport-expanded #viewport-pane {
+            #viewport-pane {
                 flex: 1 1 auto;
                 height: 100%;
                 min-height: 100%;
                 width: auto;
             }
 
-            #studio-pane,
-            #app-shell.viewport-expanded #studio-pane {
+            #studio-pane {
                 flex: 0 0 350px;
                 width: 350px;
                 height: 100%;
@@ -145,18 +146,14 @@
         }
 
         @media (min-width: 1024px) {
-
-            #studio-pane,
-            #app-shell.viewport-expanded #studio-pane {
+            #studio-pane {
                 flex: 0 0 410px;
                 width: 410px;
             }
         }
 
         @media (min-width: 1280px) {
-
-            #studio-pane,
-            #app-shell.viewport-expanded #studio-pane {
+            #studio-pane {
                 flex: 0 0 440px;
                 width: 440px;
             }
@@ -428,19 +425,21 @@
                             <span id="challenge-btn-label" class="hidden sm:inline">Client Challenge</span>
                             <span id="challenge-btn-label-sm" class="sm:hidden">VIP</span>
                         </button>
-                        <button id="btn-expand-viewport" type="button"
-                            class="glass-panel game-btn touch-target p-1.5 sm:p-2 rounded-xl text-slate-200 hover:text-white flex items-center justify-center lg:hidden"
-                            title="Expand or collapse 3D showroom" aria-label="Expand 3D showroom" aria-pressed="false">
-                            <svg id="icon-expand" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                        <button id="btn-toggle-customizer" type="button"
+                            class="glass-panel game-btn touch-target px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold text-slate-200 hover:text-white flex items-center gap-1.5"
+                            title="Hide or show Customizer panel for fullscreen view (Shortcut: H)"
+                            aria-label="Hide Customizer for fullscreen view" aria-pressed="false">
+                            <svg id="icon-fs-enter" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
                                 viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
                             </svg>
-                            <svg id="icon-collapse" class="w-4 h-4 hidden" fill="none" stroke="currentColor"
+                            <svg id="icon-fs-exit" class="w-4 h-4 shrink-0 hidden" fill="none" stroke="currentColor"
                                 stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M9 9V4H4m5 5L3 3m12 6h5V4m-5 5l6-6M9 15H4v5m5-5l-6 6m12-6v5h5m-5-5l6 6" />
+                                    d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
                             </svg>
+                            <span id="label-toggle-customizer" class="hidden sm:inline">Fullscreen</span>
                         </button>
                         <button id="btn-sound" type="button"
                             class="glass-panel game-btn touch-target p-1.5 sm:p-2 rounded-xl text-slate-200 hover:text-white flex items-center justify-center"
@@ -549,6 +548,16 @@
                 </nav>
 
                 <div class="flex items-center gap-1 sm:gap-2 pointer-events-auto shrink-0">
+                    <button id="btn-lights-quick" type="button"
+                        class="glass-panel game-btn touch-target px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-semibold text-amber-300 border-amber-400/50 hover:text-white flex items-center gap-1.5"
+                        title="Toggle Exterior Headlights & Taillights (Shortcut: K)" aria-label="Toggle exterior lighting" aria-pressed="true">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                        <span class="hidden sm:inline">Lights</span>
+                    </button>
                     <button id="btn-photo" type="button"
                         class="glass-panel game-btn touch-target px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-semibold text-slate-200 hover:text-white flex items-center gap-1.5"
                         title="Save Studio Photo (Shortcut: P)" aria-label="Save studio photo">
@@ -2589,20 +2598,29 @@
                     mat.needsUpdate = true;
                 } else if (entry.role === 'headlight') {
                     if (o.emissiveMap) {
-                        mat.color.copy(o.color).multiplyScalar(config.headlights ? 1.25 : 0.35);
+                        mat.color.setHex(config.headlights ? 0x161c26 : 0x141820);
                         mat.emissive.setHex(config.headlights ? 0xffffff : 0x000000);
-                        mat.emissiveMap = o.emissiveMap;
-                        mat.emissiveIntensity = config.headlights ? 3.8 : 0;
+                        mat.emissiveMap = config.headlights ? o.emissiveMap : null;
+                        mat.emissiveIntensity = config.headlights ? 2.6 : 0;
                     } else {
-                        mat.color.setHex(config.headlights ? 0xf8fcff : 0x222936);
-                        mat.emissive.setHex(config.headlights ? 0xe0f5ff : 0x000000);
-                        mat.emissiveIntensity = config.headlights ? 3.6 : 0;
+                        mat.map = config.headlights ? null : o.map;
+                        mat.color.setHex(config.headlights ? 0xffffff : 0x3b4454);
+                        mat.emissive.setHex(config.headlights ? 0xf2f9ff : 0x000000);
+                        mat.emissiveIntensity = config.headlights ? 2.3 : 0;
                     }
                     mat.needsUpdate = true;
                 } else if (entry.role === 'taillight') {
-                    mat.color.setHex(config.headlights ? 0xff2a3c : 0x3b0b10);
-                    mat.emissive.setHex(config.headlights ? 0xff1428 : 0x000000);
-                    mat.emissiveIntensity = config.headlights ? 3.4 : 0;
+                    const isOuterRubyPlastic = /red_plastic/i.test(entry.name || '');
+                    mat.map = config.headlights ? null : o.map;
+                    if (config.headlights) {
+                        mat.color.setHex(isOuterRubyPlastic ? 0xdc1e2e : 0xff2233);
+                        mat.emissive.setHex(isOuterRubyPlastic ? 0xaa0c18 : 0xff1428);
+                        mat.emissiveIntensity = isOuterRubyPlastic ? 0.75 : 2.4;
+                    } else {
+                        mat.color.setHex(0x4a0e16);
+                        mat.emissive.setHex(0x000000);
+                        mat.emissiveIntensity = 0;
+                    }
                     mat.needsUpdate = true;
                 } else {
                     // Restore normalized original material properties when set to 'none'
@@ -2917,183 +2935,195 @@
             }
             if (!config.headlights) return;
 
+            // Only project subtle physical SpotLight beams & rear spill in Dark / Cyber / Gallery studios.
+            // No floating billboard sprites, fake cone meshes, or ground smears — real 3D lamp geometry glows cleanly!
             const envObj = ENVIRONMENTS.find(e => e.id === config.env) || ENVIRONMENTS[0];
-            const isLightEnv = !!envObj.isLight;
+            if (envObj.isLight) return;
+
             const bodyHolder = carRoot.getObjectByName('glb-body-holder') || carRoot.getObjectByName('proc-body-holder') || carRoot;
             const halfW = activeCarBounds.halfW || 1.0;
             const carH = activeCarBounds.height || 1.44;
             const halfL = activeCarBounds.halfL || 2.45;
             const yBase = activeMeshMode === 'glb' ? 0 : -(bodyHolder.position.y || 0);
 
-            // Fallback per-model calibrated LED lamp coordinates (in bodyHolder local space, +Z forward)
-            const fallbackLayouts = {
-                modelS: {
-                    fronts: [
-                        { x: -halfW * 0.70, y: carH * 0.45 + yBase, z: halfL * 0.90, s: 0.42 },
-                        { x: halfW * 0.70, y: carH * 0.45 + yBase, z: halfL * 0.90, s: 0.42 }
-                    ],
-                    rears: [
-                        { x: -halfW * 0.68, y: carH * 0.56 + yBase, z: -halfL * 0.94, s: 0.38 },
-                        { x: halfW * 0.68, y: carH * 0.56 + yBase, z: -halfL * 0.94, s: 0.38 }
-                    ]
-                },
-                model3: {
-                    fronts: [
-                        { x: -halfW * 0.71, y: carH * 0.45 + yBase, z: halfL * 0.91, s: 0.40 },
-                        { x: halfW * 0.71, y: carH * 0.45 + yBase, z: halfL * 0.91, s: 0.40 }
-                    ],
-                    rears: [
-                        { x: -halfW * 0.70, y: carH * 0.55 + yBase, z: -halfL * 0.95, s: 0.38 },
-                        { x: halfW * 0.70, y: carH * 0.55 + yBase, z: -halfL * 0.95, s: 0.38 }
-                    ]
-                },
-                modelY: {
-                    fronts: [
-                        { x: -halfW * 0.68, y: carH * 0.47 + yBase, z: halfL * 0.92, s: 0.38 },
-                        { x: 0, y: carH * 0.48 + yBase, z: halfL * 0.96, s: 0.34 },
-                        { x: halfW * 0.68, y: carH * 0.47 + yBase, z: halfL * 0.92, s: 0.38 }
-                    ],
-                    rears: [
-                        { x: -halfW * 0.66, y: carH * 0.60 + yBase, z: -halfL * 0.95, s: 0.36 },
-                        { x: 0, y: carH * 0.61 + yBase, z: -halfL * 0.97, s: 0.34 },
-                        { x: halfW * 0.66, y: carH * 0.60 + yBase, z: -halfL * 0.95, s: 0.36 }
-                    ]
-                },
-                cybertruck: {
-                    fronts: [
-                        { x: -halfW * 0.78, y: carH * 0.55 + yBase, z: halfL * 0.95, s: 0.44 },
-                        { x: 0, y: carH * 0.56 + yBase, z: halfL * 0.97, s: 0.38 },
-                        { x: halfW * 0.78, y: carH * 0.55 + yBase, z: halfL * 0.95, s: 0.44 }
-                    ],
-                    rears: [
-                        { x: -halfW * 0.78, y: carH * 0.63 + yBase, z: -halfL * 0.97, s: 0.40 },
-                        { x: 0, y: carH * 0.63 + yBase, z: -halfL * 0.98, s: 0.38 },
-                        { x: halfW * 0.78, y: carH * 0.63 + yBase, z: -halfL * 0.97, s: 0.40 }
-                    ]
-                }
-            };
-            const fb = fallbackLayouts[config.model] || fallbackLayouts.modelS;
-            const layout = {
-                fronts: (activeLampAnchors && activeLampAnchors.fronts.length) ? activeLampAnchors.fronts : fb.fronts,
-                rears: (activeLampAnchors && activeLampAnchors.rears.length) ? activeLampAnchors.rears : fb.rears
-            };
+            const frontY = (activeLampAnchors && activeLampAnchors.fronts.length)
+                ? activeLampAnchors.fronts[0].y
+                : carH * 0.46 + yBase;
+            const frontZ = (activeLampAnchors && activeLampAnchors.fronts.length)
+                ? activeLampAnchors.fronts[0].z
+                : halfL * 0.92;
+            const rearY = (activeLampAnchors && activeLampAnchors.rears.length)
+                ? activeLampAnchors.rears[0].y
+                : carH * 0.56 + yBase;
+            const rearZ = (activeLampAnchors && activeLampAnchors.rears.length)
+                ? activeLampAnchors.rears[0].z
+                : -halfL * 0.95;
 
             exteriorLightsGroup = new THREE.Group();
             exteriorLightsGroup.name = 'exterior-lights-rig';
 
-            // 1. Front LED Lens Glow Halos + Subtle Volumetric Headlight Cones + Real SpotLights
-            const frontHaloTex = createLightHaloTexture('#ffffff', '#e0f2fe', '#7dd3fc');
-            const frontHaloMat = new THREE.SpriteMaterial({
-                map: frontHaloTex,
-                transparent: true,
-                opacity: isLightEnv ? 0.55 : 0.90,
-                depthWrite: false,
-                depthTest: true,
-                blending: THREE.AdditiveBlending
-            });
-            const coneTex = createBeamConeTexture('#e8f6ff');
-            const coneMat = new THREE.MeshBasicMaterial({
-                map: coneTex,
-                transparent: true,
-                opacity: isLightEnv ? 0.05 : 0.16,
-                depthWrite: false,
-                side: THREE.DoubleSide,
-                blending: THREE.AdditiveBlending
+            // 1. Clean physical twin LED Matrix SpotLights projecting onto the dark studio floor
+            [-halfW * 0.68, halfW * 0.68].forEach(lx => {
+                const spot = new THREE.SpotLight(0xf2f9ff, 26, 15, 0.46, 0.85, 1.5);
+                spot.position.set(lx, frontY, frontZ + 0.06);
+                const tgt = new THREE.Object3D();
+                tgt.position.set(lx * 1.1, 0.05, frontZ + 5.8);
+                exteriorLightsGroup.add(tgt);
+                spot.target = tgt;
+                exteriorLightsGroup.add(spot);
             });
 
-            layout.fronts.forEach(pt => {
-                const sp = new THREE.Sprite(frontHaloMat);
-                sp.position.set(pt.x, pt.y, pt.z + 0.04);
-                sp.scale.set(pt.s * 1.4, pt.s * 0.65, 1);
-                sp.renderOrder = 3;
-                exteriorLightsGroup.add(sp);
-
-                if (Math.abs(pt.x) > 0.2) {
-                    const spot = new THREE.SpotLight(0xf0f9ff, isLightEnv ? 16 : 32, 14, 0.42, 0.78, 1.4);
-                    spot.position.set(pt.x, pt.y, pt.z + 0.06);
-                    const tgt = new THREE.Object3D();
-                    tgt.position.set(pt.x * 1.15, 0.05, pt.z + 5.6);
-                    exteriorLightsGroup.add(tgt);
-                    spot.target = tgt;
-                    exteriorLightsGroup.add(spot);
-
-                    const coneLen = 3.0;
-                    const coneGeo = new THREE.CylinderGeometry(0.05, 0.58, coneLen, 20, 1, true);
-                    coneGeo.translate(0, -coneLen / 2, 0);
-                    coneGeo.rotateX(-Math.PI / 2);
-                    const cone = new THREE.Mesh(coneGeo, coneMat);
-                    cone.position.set(pt.x, pt.y, pt.z + 0.04);
-                    cone.rotation.x = 0.08;
-                    cone.renderOrder = 2;
-                    exteriorLightsGroup.add(cone);
-                }
-            });
-
-            // 2. Rear Crimson Taillight Lens Halos + Rear Red PointLights
-            const rearHaloTex = createLightHaloTexture('#fff1f2', '#ff2a3c', '#dc2626');
-            const rearHaloMat = new THREE.SpriteMaterial({
-                map: rearHaloTex,
-                transparent: true,
-                opacity: isLightEnv ? 0.72 : 0.94,
-                depthWrite: false,
-                depthTest: true,
-                blending: isLightEnv ? THREE.NormalBlending : THREE.AdditiveBlending
-            });
-            layout.rears.forEach(pt => {
-                const sp = new THREE.Sprite(rearHaloMat);
-                sp.position.set(pt.x, pt.y, pt.z - 0.04);
-                sp.scale.set(pt.s * 1.35, pt.s * 0.62, 1);
-                sp.renderOrder = 3;
-                exteriorLightsGroup.add(sp);
-
-                if (Math.abs(pt.x) > 0.2) {
-                    const rl = new THREE.PointLight(0xff1428, isLightEnv ? 3.2 : 7.5, 4.2, 1.6);
-                    rl.position.set(pt.x, pt.y, pt.z - 0.22);
-                    exteriorLightsGroup.add(rl);
-                }
+            // 2. Subtle close-range rear crimson bounce lights on dark studio floor
+            [-halfW * 0.64, halfW * 0.64].forEach(lx => {
+                const rl = new THREE.PointLight(0xff1428, 2.4, 2.8, 2.0);
+                rl.position.set(lx, rearY, rearZ - 0.16);
+                exteriorLightsGroup.add(rl);
             });
 
             bodyHolder.add(exteriorLightsGroup);
+        }
 
-            // 3. Soft Feathered Floor Light Pools (Forward White-Ice Beams + Rear Crimson Spill)
-            exteriorFloorBeamsGroup = new THREE.Group();
-            exteriorFloorBeamsGroup.name = 'exterior-floor-beams';
+        /**
+         * Split & rig 2025 Model Y's generic wheel/rim meshes into 4 true centered hub groups
+         * so all 4 tires + rims spin around their real axles during 0–100 launch AND stay grounded on air suspension.
+         */
+        function rigModelYWheels(gltfScene, normalizedBox, normSize) {
+            const tireMeshes = [];
+            gltfScene.traverse(obj => {
+                if (!obj.isMesh || !obj.visible) return;
+                const matNm = (Array.isArray(obj.material) ? obj.material : [obj.material])
+                    .map(mt => (mt && mt.name) || '').join(' ');
+                if (/^rubber_rough$/i.test(matNm.trim())) {
+                    tireMeshes.push(obj);
+                }
+            });
+            if (tireMeshes.length !== 4) return [];
 
-            const frontFloorTex = createFloorBeamTexture(isLightEnv ? '#bae6fd' : '#e0f5ff', true);
-            const frontFloorPlane = new THREE.Mesh(
-                new THREE.PlaneGeometry(halfW * 2.8, 3.6),
-                new THREE.MeshBasicMaterial({
-                    map: frontFloorTex,
-                    transparent: true,
-                    opacity: isLightEnv ? 0.24 : 0.46,
-                    depthWrite: false,
-                    blending: THREE.AdditiveBlending,
-                    side: THREE.DoubleSide
-                })
-            );
-            frontFloorPlane.rotation.x = -Math.PI / 2;
-            frontFloorPlane.position.set(0, 0.089, halfL + 1.55);
-            frontFloorPlane.renderOrder = 1;
-            exteriorFloorBeamsGroup.add(frontFloorPlane);
+            const wheelParent = tireMeshes[0].parent;
+            if (!wheelParent) return [];
 
-            const rearFloorTex = createFloorBeamTexture('#ff1428', false);
-            const rearFloorPlane = new THREE.Mesh(
-                new THREE.PlaneGeometry(halfW * 2.2, 1.5),
-                new THREE.MeshBasicMaterial({
-                    map: rearFloorTex,
-                    transparent: true,
-                    opacity: isLightEnv ? 0.22 : 0.48,
-                    depthWrite: false,
-                    blending: isLightEnv ? THREE.NormalBlending : THREE.AdditiveBlending,
-                    side: THREE.DoubleSide
-                })
-            );
-            rearFloorPlane.rotation.x = -Math.PI / 2;
-            rearFloorPlane.position.set(0, 0.089, -halfL - 0.55);
-            rearFloorPlane.renderOrder = 1;
-            exteriorFloorBeamsGroup.add(rearFloorPlane);
+            // Compute exact local-space hub center for each of the 4 individual tires
+            const hubCenters = tireMeshes.map(mesh => {
+                mesh.geometry.computeBoundingBox();
+                const c = new THREE.Vector3();
+                mesh.geometry.boundingBox.getCenter(c);
+                c.add(mesh.position);
+                return c;
+            });
 
-            carRoot.add(exteriorFloorBeamsGroup);
+            // Create 4 centered wheel hub groups at the exact tire centers
+            const hubGroups = hubCenters.map((c, idx) => {
+                const g = new THREE.Group();
+                g.name = `ModelY_WheelHub_${idx}`;
+                g.position.copy(c);
+                wheelParent.add(g);
+                return g;
+            });
+
+            // Re-center each of the 4 tire meshes onto its own hub group
+            tireMeshes.forEach((mesh, idx) => {
+                const c = hubCenters[idx];
+                const offset = c.clone().sub(mesh.position);
+                mesh.geometry.translate(-offset.x, -offset.y, -offset.z);
+                mesh.geometry.computeBoundingBox();
+                mesh.geometry.computeBoundingSphere();
+                mesh.position.set(0, 0, 0);
+                hubGroups[idx].add(mesh);
+            });
+
+            // Split merged 4-wheel rim/sidewall/spoke meshes into the 4 hub groups by nearest hub center
+            const mergedWheelMatRe = /^(rubber_rough222|material_111|material_2125767099|black\.001|black\.002)$/i;
+            const maxWheelY = normalizedBox.min.y + normSize.y * 0.50;
+            const tmpBox = new THREE.Box3();
+            const toSplit = [];
+
+            gltfScene.traverse(obj => {
+                if (!obj.isMesh || !obj.visible || obj.parent !== wheelParent) return;
+                if (tireMeshes.includes(obj)) return;
+                const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                if (!mats.some(mt => mt && mt.name && mergedWheelMatRe.test(mt.name))) return;
+                tmpBox.setFromObject(obj);
+                if (tmpBox.max.y <= maxWheelY) toSplit.push(obj);
+            });
+
+            toSplit.forEach(mesh => {
+                const geom = mesh.geometry;
+                const posAttr = geom && geom.attributes && geom.attributes.position;
+                if (!posAttr) return;
+                const idxAttr = geom.index;
+                const triCount = idxAttr ? Math.floor(idxAttr.count / 3) : Math.floor(posAttr.count / 3);
+                const buckets = [[], [], [], []];
+
+                for (let t = 0; t < triCount; t++) {
+                    const i0 = idxAttr ? idxAttr.getX(t * 3) : t * 3;
+                    const i1 = idxAttr ? idxAttr.getX(t * 3 + 1) : t * 3 + 1;
+                    const i2 = idxAttr ? idxAttr.getX(t * 3 + 2) : t * 3 + 2;
+                    const cx = (posAttr.getX(i0) + posAttr.getX(i1) + posAttr.getX(i2)) / 3 + mesh.position.x;
+                    const cy = (posAttr.getY(i0) + posAttr.getY(i1) + posAttr.getY(i2)) / 3 + mesh.position.y;
+                    const cz = (posAttr.getZ(i0) + posAttr.getZ(i1) + posAttr.getZ(i2)) / 3 + mesh.position.z;
+
+                    let bestIdx = 0;
+                    let bestD = Infinity;
+                    for (let h = 0; h < 4; h++) {
+                        const dx = cx - hubCenters[h].x;
+                        const dy = cy - hubCenters[h].y;
+                        const dz = cz - hubCenters[h].z;
+                        const d = dx * dx + dy * dy + dz * dz;
+                        if (d < bestD) { bestD = d; bestIdx = h; }
+                    }
+                    buckets[bestIdx].push(i0, i1, i2);
+                }
+
+                const attrNames = Object.keys(geom.attributes);
+                buckets.forEach((triIndices, hIdx) => {
+                    if (!triIndices.length) return;
+                    const vertMap = new Map();
+                    const newIndices = [];
+                    const oldVertList = [];
+                    for (let k = 0; k < triIndices.length; k++) {
+                        const ov = triIndices[k];
+                        let nv = vertMap.get(ov);
+                        if (nv === undefined) {
+                            nv = oldVertList.length;
+                            vertMap.set(ov, nv);
+                            oldVertList.push(ov);
+                        }
+                        newIndices.push(nv);
+                    }
+                    const subGeom = new THREE.BufferGeometry();
+                    const off = hubCenters[hIdx].clone().sub(mesh.position);
+                    attrNames.forEach(aName => {
+                        const src = geom.attributes[aName];
+                        const itemSize = src.itemSize;
+                        const arr = new Float32Array(oldVertList.length * itemSize);
+                        for (let v = 0; v < oldVertList.length; v++) {
+                            const ov = oldVertList[v];
+                            for (let c = 0; c < itemSize; c++) {
+                                let val = src.getComponent(ov, c);
+                                if (aName === 'position') {
+                                    val -= (c === 0 ? off.x : (c === 1 ? off.y : off.z));
+                                }
+                                arr[v * itemSize + c] = val;
+                            }
+                        }
+                        subGeom.setAttribute(aName, new THREE.BufferAttribute(arr, itemSize));
+                    });
+                    subGeom.setIndex(newIndices);
+                    subGeom.computeBoundingBox();
+                    subGeom.computeBoundingSphere();
+
+                    const subMesh = new THREE.Mesh(subGeom, mesh.material);
+                    subMesh.name = `${mesh.name}_hub${hIdx}`;
+                    subMesh.castShadow = mesh.castShadow;
+                    subMesh.receiveShadow = mesh.receiveShadow;
+                    hubGroups[hIdx].add(subMesh);
+                });
+
+                wheelParent.remove(mesh);
+                geom.dispose();
+            });
+
+            return hubGroups;
         }
 
         function mountGLBScene(gltfScene, modelId, fileName) {
@@ -3230,7 +3260,44 @@
                         msHeadlightClone = obj.material.clone();
                         msHeadlightClone.name = 'Headlight_Lamp_Int';
                     }
-                    obj.material = msHeadlightClone;
+                    if (!msTaillightClone) {
+                        msTaillightClone = obj.material.clone();
+                        msTaillightClone.name = 'Taillight_Lamp_Int';
+                    }
+                    // Model S Lamp_Int combines BOTH front headlights (+Z) and rear outer taillights (-Z) in one mesh!
+                    const geom = obj.geometry;
+                    const posAttr = geom && geom.attributes && geom.attributes.position;
+                    if (posAttr) {
+                        obj.updateWorldMatrix(true, false);
+                        const idxAttr = geom.index;
+                        const triCount = idxAttr ? Math.floor(idxAttr.count / 3) : Math.floor(posAttr.count / 3);
+                        const frontIdx = [];
+                        const rearIdx = [];
+                        const vTmp = new THREE.Vector3();
+                        for (let t = 0; t < triCount; t++) {
+                            const i0 = idxAttr ? idxAttr.getX(t * 3) : t * 3;
+                            const i1 = idxAttr ? idxAttr.getX(t * 3 + 1) : t * 3 + 1;
+                            const i2 = idxAttr ? idxAttr.getX(t * 3 + 2) : t * 3 + 2;
+                            vTmp.set(
+                                (posAttr.getX(i0) + posAttr.getX(i1) + posAttr.getX(i2)) / 3,
+                                (posAttr.getY(i0) + posAttr.getY(i1) + posAttr.getY(i2)) / 3,
+                                (posAttr.getZ(i0) + posAttr.getZ(i1) + posAttr.getZ(i2)) / 3
+                            ).applyMatrix4(obj.matrixWorld);
+                            if (vTmp.z >= 0) frontIdx.push(i0, i1, i2);
+                            else rearIdx.push(i0, i1, i2);
+                        }
+                        if (frontIdx.length && rearIdx.length) {
+                            geom.setIndex(frontIdx.concat(rearIdx));
+                            geom.clearGroups();
+                            geom.addGroup(0, frontIdx.length, 0);
+                            geom.addGroup(frontIdx.length, rearIdx.length, 1);
+                            obj.material = [msHeadlightClone, msTaillightClone];
+                        } else {
+                            obj.material = msHeadlightClone;
+                        }
+                    } else {
+                        obj.material = msHeadlightClone;
+                    }
                 } else if (/^(trunk_lamp_int|rearbumper_int)$/i.test(nm) && !Array.isArray(obj.material)) {
                     if (!msTaillightClone) {
                         msTaillightClone = obj.material.clone();
@@ -3379,27 +3446,50 @@
                 entry.meshes.forEach(mesh => computeCarSpaceWrapUVs(mesh, normalizedBox));
             });
 
-            // 5. Detect rotating wheel meshes/groups (keeping stationary brake calipers still!)
-            gltfScene.traverse(obj => {
-                if (!obj.name || !obj.visible) return;
-                const nm = obj.name.toLowerCase();
-                if (/caliper|brake|steer|well|arch|spatial/.test(nm)) return;
-                if (/^wheel_(lf|rf|lb|rb|lr|rr)_(tire|disc|chromeplastic|logo_glass)$|^wheel_wishbone|^wheel_cybertruck/.test(nm)) {
-                    wheelGroups.push(obj);
-                }
-            });
-            if (wheelGroups.length === 0) {
+            // 5. Detect & rig rotating wheel hubs (Model S Roll_*_Group, Model 3/CT Wheel_LF/RF/LR/RR, Model Y 4-hub split)
+            const modelYHubs = rigModelYWheels(gltfScene, normalizedBox, normSize);
+            if (modelYHubs.length === 4) {
+                wheelGroups.push(...modelYHubs);
+            } else {
+                // Model S: Roll_LF/RF/LB/RB_Group spins tire+rim+disc+logo together while calipers stay stationary
                 gltfScene.traverse(obj => {
-                    if (obj.name && /wheel|tire|tyre|rim/i.test(obj.name) && !/steer|caliper|brake|well|arch/i.test(obj.name)) {
-                        if (obj.isMesh) {
-                            const wb = new THREE.Box3().setFromObject(obj);
-                            const wc = new THREE.Vector3();
-                            wb.getCenter(wc);
-                            if (Math.abs(wc.x) > normSize.x * 0.25 && wc.y < normSize.y * 0.65) wheelGroups.push(obj);
-                        }
+                    if (!obj.name || !obj.visible) return;
+                    if (/^roll_(lf|rf|lb|rb)_group$/i.test(obj.name)) {
+                        wheelGroups.push(obj);
                     }
                 });
+                // Model 3 & Cybertruck: Wheel_LF/RF/LR/RR (or Wheel_Wishbone / Wheel_Cybertruck)
+                if (wheelGroups.length === 0) {
+                    gltfScene.traverse(obj => {
+                        if (!obj.name || !obj.visible) return;
+                        if (/^wheel_(lf|rf|lr|rr)$/i.test(obj.name)) {
+                            wheelGroups.push(obj);
+                        }
+                    });
+                }
+                // Generic fallback for any user-uploaded .glb
+                if (wheelGroups.length === 0) {
+                    gltfScene.traverse(obj => {
+                        if (obj.name && /wheel|tire|tyre|rim/i.test(obj.name) && !/steer|caliper|brake|well|arch|spatial/i.test(obj.name)) {
+                            if (obj.isMesh) {
+                                const wb = new THREE.Box3().setFromObject(obj);
+                                const wc = new THREE.Vector3();
+                                wb.getCenter(wc);
+                                if (Math.abs(wc.x) > normSize.x * 0.25 && wc.y < normSize.y * 0.65) wheelGroups.push(obj);
+                            }
+                        }
+                    });
+                }
             }
+
+            // Compute exact local spin axis for every wheel (maps world +X forward rolling axle into each wheel's own local space!)
+            carRoot.updateMatrixWorld(true);
+            const tmpWorldQuat = new THREE.Quaternion();
+            wheelGroups.forEach(w => {
+                w.getWorldQuaternion(tmpWorldQuat);
+                const localAxis = new THREE.Vector3(1, 0, 0).applyQuaternion(tmpWorldQuat.invert()).normalize();
+                w.userData.localSpinAxis = localAxis;
+            });
 
             // 5b. Detect top-level unsprung wheel/brake/shadow nodes to ground-lock during Air Suspension stance changes
             const unsprungSet = new Set();
@@ -3411,29 +3501,44 @@
                 }
                 return false;
             };
-            const namedUnsprungRe = /^(car_wheel|carshadow\d*|ground_shadow\d*|wheel_(lf|rf|lr|rr|lb|rb)(_spatial)?|brakes?_(lf|rf|lr|rr|lb|rb)(_spatial)?)$/i;
-            gltfScene.traverse(obj => {
-                if (!obj.visible || !obj.name || hasUnsprungAncestor(obj)) return;
-                if (namedUnsprungRe.test(obj.name)) {
-                    unsprungSet.add(obj);
-                }
-            });
-            // Fallback for models with generic node names (e.g. 2025 Model Y Object_2..37): match lower wheel/tire/disc/caliper meshes by material
-            if (unsprungSet.size === 0) {
-                const wheelMatRe = /^(rubber_rough|rubber_rough222|material_111|material_2125767099|iron_clean_distorted|black\.001|black\.002|black222)$/i;
+            if (modelYHubs.length === 4) {
+                modelYHubs.forEach(h => unsprungSet.add(h));
+                // Also ground-lock Model Y stationary brake rotors & calipers
+                const brakeMatRe = /^(iron_clean_distorted|black222)$/i;
                 const tmpB = new THREE.Box3();
                 const maxWheelY = normalizedBox.min.y + normSize.y * 0.50;
                 gltfScene.traverse(obj => {
                     if (!obj.isMesh || !obj.visible || hasUnsprungAncestor(obj)) return;
                     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-                    const matchesMat = mats.some(mt => mt && mt.name && wheelMatRe.test(mt.name));
-                    if (matchesMat) {
+                    if (mats.some(mt => mt && mt.name && brakeMatRe.test(mt.name))) {
                         tmpB.setFromObject(obj);
-                        if (tmpB.max.y <= maxWheelY) {
-                            unsprungSet.add(obj);
-                        }
+                        if (tmpB.max.y <= maxWheelY) unsprungSet.add(obj);
                     }
                 });
+            } else {
+                const namedUnsprungRe = /^(car_wheel|carshadow\d*|ground_shadow\d*|wheel_(lf|rf|lr|rr|lb|rb)(_spatial)?|brakes?_(lf|rf|lr|rr|lb|rb)(_spatial)?)$/i;
+                gltfScene.traverse(obj => {
+                    if (!obj.visible || !obj.name || hasUnsprungAncestor(obj)) return;
+                    if (namedUnsprungRe.test(obj.name)) {
+                        unsprungSet.add(obj);
+                    }
+                });
+                if (unsprungSet.size === 0) {
+                    const wheelMatRe = /^(rubber_rough|rubber_rough222|material_111|material_2125767099|iron_clean_distorted|black\.001|black\.002|black222)$/i;
+                    const tmpB = new THREE.Box3();
+                    const maxWheelY = normalizedBox.min.y + normSize.y * 0.50;
+                    gltfScene.traverse(obj => {
+                        if (!obj.isMesh || !obj.visible || hasUnsprungAncestor(obj)) return;
+                        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                        const matchesMat = mats.some(mt => mt && mt.name && wheelMatRe.test(mt.name));
+                        if (matchesMat) {
+                            tmpB.setFromObject(obj);
+                            if (tmpB.max.y <= maxWheelY) {
+                                unsprungSet.add(obj);
+                            }
+                        }
+                    });
+                }
             }
             carRoot.updateMatrixWorld(true);
             activeGLBUnsprungNodes = Array.from(unsprungSet);
@@ -4596,9 +4701,13 @@
 
                 const spinSpeed = 12 + eased * 42;
                 wheelGroups.forEach(w => {
-                    const dir = w.position.x < 0 ? -1 : 1;
                     const spinner = w.userData.spinGroup || w;
-                    spinner.rotation.x += spinSpeed * dt * dir;
+                    if (w.userData.localSpinAxis) {
+                        spinner.rotateOnAxis(w.userData.localSpinAxis, spinSpeed * dt);
+                    } else {
+                        const dir = w.position.x < 0 ? -1 : 1;
+                        spinner.rotation.x += spinSpeed * dt * dir;
+                    }
                 });
 
                 if (carRoot) carRoot.rotation.x = -0.022 * Math.sin(progress * Math.PI);
@@ -4672,6 +4781,7 @@
             document.getElementById('stat-0100').textContent = stats.zeroToHundred.toFixed(2) + 's';
             document.getElementById('stat-speed').textContent = stats.topSpeed + ' km/h';
             document.getElementById('stat-range').textContent = stats.range + ' km';
+            updateQuickLightsBtnUI();
             if (challengeActive) evaluateChallengeChecklist();
         }
 
@@ -5402,6 +5512,34 @@
             btn.classList.toggle('border-sky-400/50', autoRotate);
         }
 
+        function updateQuickLightsBtnUI() {
+            const btn = document.getElementById('btn-lights-quick');
+            if (!btn) return;
+            btn.setAttribute('aria-pressed', String(config.headlights));
+            btn.classList.toggle('text-amber-300', config.headlights);
+            btn.classList.toggle('border-amber-400/50', config.headlights);
+            btn.classList.toggle('text-slate-300', !config.headlights);
+        }
+
+        function setCustomizerHidden(hidden) {
+            const shell = document.getElementById('app-shell');
+            const btn = document.getElementById('btn-toggle-customizer');
+            if (!shell || !btn) return;
+            shell.classList.toggle('customizer-hidden', hidden);
+            btn.setAttribute('aria-pressed', String(hidden));
+            btn.setAttribute('aria-label', hidden ? 'Show Customizer panel' : 'Hide Customizer for fullscreen view');
+            btn.classList.toggle('bg-sky-500', hidden);
+            btn.classList.toggle('text-slate-950', hidden);
+            btn.classList.toggle('glass-panel', !hidden);
+            btn.classList.toggle('text-slate-200', !hidden);
+            document.getElementById('icon-fs-enter').classList.toggle('hidden', hidden);
+            document.getElementById('icon-fs-exit').classList.toggle('hidden', !hidden);
+            const lbl = document.getElementById('label-toggle-customizer');
+            if (lbl) lbl.textContent = hidden ? 'Customize' : 'Fullscreen';
+            requestAnimationFrame(() => onViewportResize());
+            setTimeout(onViewportResize, 120);
+        }
+
         function selectTab(tabId) {
             playClick('D5');
             document.querySelectorAll('.tab-btn').forEach(b => {
@@ -5444,17 +5582,20 @@
                 updateSpinBtnUI();
             });
 
-            const expandBtn = document.getElementById('btn-expand-viewport');
-            if (expandBtn) {
-                expandBtn.addEventListener('click', () => {
+            const toggleCustBtn = document.getElementById('btn-toggle-customizer');
+            if (toggleCustBtn) {
+                toggleCustBtn.addEventListener('click', () => {
                     playClick('D5');
                     const shell = document.getElementById('app-shell');
-                    const expanded = shell.classList.toggle('viewport-expanded');
-                    expandBtn.setAttribute('aria-pressed', String(expanded));
-                    expandBtn.setAttribute('aria-label', expanded ? 'Collapse 3D showroom' : 'Expand 3D showroom');
-                    document.getElementById('icon-expand').classList.toggle('hidden', expanded);
-                    document.getElementById('icon-collapse').classList.toggle('hidden', !expanded);
-                    setTimeout(onViewportResize, 300);
+                    setCustomizerHidden(!shell.classList.contains('customizer-hidden'));
+                });
+            }
+
+            const quickLightsBtn = document.getElementById('btn-lights-quick');
+            if (quickLightsBtn) {
+                quickLightsBtn.addEventListener('click', () => {
+                    updateConfig({ headlights: !config.headlights });
+                    updateQuickLightsBtnUI();
                 });
             }
 
@@ -5509,13 +5650,19 @@
                     updateSpinBtnUI();
                 } else if (e.key === 'l' || e.key === 'L') {
                     startLaunchTest();
+                } else if (e.key === 'k' || e.key === 'K') {
+                    updateConfig({ headlights: !config.headlights });
+                    updateQuickLightsBtnUI();
+                } else if (e.key === 'h' || e.key === 'H') {
+                    const shell = document.getElementById('app-shell');
+                    setCustomizerHidden(!shell.classList.contains('customizer-hidden'));
                 } else if (e.key === 'p' || e.key === 'P') {
                     captureStudioPhoto();
                 } else if (e.key === 'Escape') {
                     window.closeMaterialMapper();
                     window.closePhotoModal();
                     const shell = document.getElementById('app-shell');
-                    if (shell.classList.contains('viewport-expanded')) expandBtn && expandBtn.click();
+                    if (shell.classList.contains('customizer-hidden')) setCustomizerHidden(false);
                 }
             });
         }
@@ -5539,7 +5686,14 @@
                 if (q.get('env') && ENVIRONMENTS.some(e => e.id === q.get('env'))) config.env = q.get('env');
                 if (q.get('spin') === '0') autoRotate = false;
                 const qRad = parseFloat(q.get('radius'));
-                return { tab: q.get('tab'), cam: q.get('cam'), photo: q.get('photo') === '1', radius: Number.isFinite(qRad) ? qRad : null };
+                return {
+                    tab: q.get('tab'),
+                    cam: q.get('cam'),
+                    photo: q.get('photo') === '1',
+                    fullscreen: q.get('fullscreen') === '1',
+                    launch: q.get('launch') === '1',
+                    radius: Number.isFinite(qRad) ? qRad : null
+                };
             } catch (e) { return {}; }
         }
 
@@ -5551,6 +5705,7 @@
             updateSpecsUI();
             renderTabContent();
             updateSpinBtnUI();
+            updateQuickLightsBtnUI();
             animate();
             await loadOrRebuildCar(true);
             if (initial.tab) selectTab(initial.tab);
@@ -5567,6 +5722,9 @@
             }
             updateSpecsUI();
             renderTabContent();
+            updateQuickLightsBtnUI();
+            if (initial.fullscreen) setCustomizerHidden(true);
+            if (initial.launch) startLaunchTest();
             if (initial.photo) {
                 requestAnimationFrame(() => captureStudioPhoto());
             }
