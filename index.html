@@ -3507,11 +3507,16 @@
                         wheelGroups.push(obj);
                     }
                 });
-                // Model 3, Model Y Performance & Cybertruck: Wheel_LF/RF/LR/RL/RR
+                // Model 3, Model Y Performance & Cybertruck: Wheel_LF/RF/LR/RL/RR or Selection_LF/RF/LR/RL/RR (only nodes containing actual wheel meshes!)
+                const hasVisibleMesh = (root) => {
+                    let found = false;
+                    root.traverse(c => { if (c.isMesh && c.visible) found = true; });
+                    return found;
+                };
                 if (wheelGroups.length === 0) {
                     gltfScene.traverse(obj => {
                         if (!obj.name || !obj.visible) return;
-                        if (/^wheel_(lf|rf|lr|rl|rr)$/i.test(obj.name)) {
+                        if (/^(wheel|selection)_(lf|rf|lr|rl|rr)$/i.test(obj.name) && hasVisibleMesh(obj)) {
                             wheelGroups.push(obj);
                         }
                     });
