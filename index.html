@@ -910,6 +910,7 @@
             // Base
             { id: 'none', name: 'Factory Paint', desc: 'Clean base paint finish', price: 0, group: 'sport', preview: 'linear-gradient(135deg, #334155, #0f172a)' },
             // Glam & Pastel Wraps
+            { id: 'hello_kitty', name: 'Hello Kitty Pink', desc: 'Pastel pink & peeking Kitty decal', price: 4200, group: 'glam', metalness: 0.36, roughness: 0.14, useSideUV: true, preview: 'radial-gradient(circle at 38% 58%, #ffffff 0 22%, #f6a8ca 25%, #f9b8d4 72%, #f472b6)' },
             { id: 'cotton_candy', name: 'Cotton Candy Ombré', desc: 'Bubblegum pink to sky blue', price: 3600, group: 'glam', metalness: 0.48, roughness: 0.16, preview: 'linear-gradient(135deg, #f472b6, #c4b5fd, #7dd3fc)' },
             { id: 'sakura', name: 'Sakura Blossom', desc: 'Cherry petals & gold shimmer', price: 3900, group: 'glam', metalness: 0.34, roughness: 0.18, preview: 'radial-gradient(circle at 30% 30%, #fbcfe8, #f472b6 75%, #fce7f3)' },
             { id: 'pink_glitter', name: 'Diamond Pink Glitter', desc: 'Hot pink sparkling diamond', price: 4200, group: 'glam', metalness: 0.78, roughness: 0.18, preview: 'radial-gradient(circle at 35% 35%, #ffffff, #ff2d87 42%, #be185d)' },
@@ -1344,7 +1345,7 @@
         function createWrapTextures(wrapId, baseHex) {
             if (wrapId === 'none') return { map: null, bumpMap: null, emissiveMap: null };
 
-            const size = 1024;
+            const size = wrapId === 'hello_kitty' ? 2048 : 1024;
             const canvas = document.createElement('canvas');
             canvas.width = size;
             canvas.height = size;
@@ -1732,12 +1733,193 @@
                 ctx.fillStyle = pinStripe;
                 ctx.fillRect(436, 0, 8, size);
                 ctx.fillRect(580, 0, 8, size);
+            } else if (wrapId === 'hello_kitty') {
+                // Glossy pastel bubblegum-pink base coat across entire vehicle
+                const bg = ctx.createLinearGradient(0, 0, size, size);
+                bg.addColorStop(0.0, '#f8b4d2');
+                bg.addColorStop(0.45, '#f6a7c8');
+                bg.addColorStop(1.0, '#f9bcd6');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, size, size);
+
+                // Soft pearl sheen down the hood & roof centerline
+                const sheen = ctx.createRadialGradient(size * 0.5, size * 0.65, 80, size * 0.5, size * 0.55, size * 0.42);
+                sheen.addColorStop(0, 'rgba(255,235,244,0.28)');
+                sheen.addColorStop(1, 'rgba(255,235,244,0)');
+                ctx.fillStyle = sheen;
+                ctx.fillRect(0, 0, size, size);
+
+                // Helper: draw crisp peeking Hello Kitty face + pastel pink bow + whiskers
+                const drawKittyFace = (cx, cy, scX, scY, tiltRad, mirrorX) => {
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(tiltRad);
+                    ctx.scale(mirrorX ? -scX : scX, scY);
+
+                    ctx.lineJoin = 'round';
+                    ctx.lineCap = 'round';
+
+                    // 1. Unified white head + two rounded triangular ears with bold black outline
+                    ctx.fillStyle = '#ffffff';
+                    ctx.strokeStyle = '#18181b';
+                    ctx.lineWidth = 11;
+                    ctx.beginPath();
+                    // Start top center between ears
+                    ctx.moveTo(-48, -94);
+                    // Left ear outer contour
+                    ctx.quadraticCurveTo(-96, -158, -126, -142);
+                    ctx.quadraticCurveTo(-152, -126, -138, -54);
+                    // Left cheek & chin
+                    ctx.bezierCurveTo(-178, -8, -172, 92, -88, 114);
+                    ctx.bezierCurveTo(-30, 128, 30, 128, 88, 114);
+                    // Right cheek up to right ear
+                    ctx.bezierCurveTo(172, 92, 178, -8, 138, -54);
+                    // Right ear contour
+                    ctx.quadraticCurveTo(152, -126, 126, -142);
+                    ctx.quadraticCurveTo(96, -158, 48, -94);
+                    // Forehead arch between ears
+                    ctx.quadraticCurveTo(0, -104, -48, -94);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // 2. Classic black oval eyes
+                    ctx.fillStyle = '#18181b';
+                    ctx.beginPath();
+                    ctx.ellipse(-72, 16, 12, 17, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.ellipse(72, 16, 12, 17, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // 3. Cute yellow oval nose with dark outline
+                    ctx.fillStyle = '#facc15';
+                    ctx.strokeStyle = '#18181b';
+                    ctx.lineWidth = 6.5;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 42, 16, 11, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // 4. Three crisp whiskers on each cheek
+                    ctx.strokeStyle = '#18181b';
+                    ctx.lineWidth = 9.5;
+                    const drawWhiskers = (dir) => {
+                        ctx.beginPath();
+                        ctx.moveTo(dir * 124, -4);
+                        ctx.quadraticCurveTo(dir * 165, -14, dir * 198, -18);
+                        ctx.moveTo(dir * 130, 24);
+                        ctx.quadraticCurveTo(dir * 166, 22, dir * 194, 24);
+                        ctx.moveTo(dir * 120, 52);
+                        ctx.quadraticCurveTo(dir * 158, 58, dir * 188, 68);
+                        ctx.stroke();
+                    };
+                    drawWhiskers(-1);
+                    drawWhiskers(1);
+
+                    // 5. Iconic pastel-pink bow on her right ear (viewer's top-right)
+                    ctx.save();
+                    ctx.translate(82, -96);
+                    ctx.rotate(0.46);
+                    ctx.fillStyle = '#f49ac1';
+                    ctx.strokeStyle = '#18181b';
+                    ctx.lineWidth = 9.5;
+
+                    // Left & right plump bow loops
+                    const drawBowLoop = (dir) => {
+                        ctx.beginPath();
+                        ctx.moveTo(0, -14);
+                        ctx.bezierCurveTo(dir * 38, -62, dir * 84, -44, dir * 80, 0);
+                        ctx.bezierCurveTo(dir * 84, 44, dir * 38, 62, 0, 14);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                        // Soft blush highlight inside loop
+                        ctx.fillStyle = '#fbcfe8';
+                        ctx.beginPath();
+                        ctx.ellipse(dir * 42, -10, 16, 10, dir * 0.2, 0, Math.PI * 2);
+                        ctx.fill();
+                        // Inner bow crease oval
+                        ctx.fillStyle = '#f49ac1';
+                        ctx.beginPath();
+                        ctx.ellipse(dir * 34, 4, 15, 11, 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                    };
+                    drawBowLoop(-1);
+                    drawBowLoop(1);
+
+                    // Center bow knot
+                    ctx.fillStyle = '#f49ac1';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 23, 21, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+
+                    ctx.restore();
+                };
+
+                // Helper: draw one complete side flank (peeking Kitty on front/mid door + tilted "Hello Kitty" on rear quarter)
+                // Three.js car faces +Z with +Y up: +X is Driver/Left side (u ∈ [0.64..0.92]), -X is Passenger/Right side (u ∈ [0.08..0.36])
+                const drawSideLivery = (isDriverSide) => {
+                    ctx.save();
+                    if (isDriverSide) {
+                        // Driver (+X) flank: viewer's RIGHT = rear (-v), viewer's DOWN = rocker (+u); pure det=+1 rotation!
+                        ctx.transform(0, -1, 1, 0, size * 0.78, size * 0.50);
+                    } else {
+                        // Passenger (-X) flank: viewer's RIGHT = front (+v), viewer's DOWN = rocker (-u); pure det=+1 rotation!
+                        ctx.transform(0, 1, -1, 0, size * 0.22, size * 0.50);
+                    }
+
+                    // Position full peeking Kitty face cleanly on the front door (ears & pink bow below mirror/handle, chin near rocker)
+                    const kittyX = isDriverSide ? -135 : 135;
+                    const kittyY = 48;
+                    const kittyTilt = isDriverSide ? -0.10 : 0.10;
+                    drawKittyFace(kittyX, kittyY, 1.18, 1.28, kittyTilt, !isDriverSide);
+
+                    // Tilted white hand-lettered "Hello Kitty" flowing diagonally up the rear door & rear quarter above the wheel arch
+                    const textX = isDriverSide ? 255 : -255;
+                    const textY = -36;
+                    const textTilt = isDriverSide ? -0.26 : 0.26;
+                    ctx.save();
+                    ctx.translate(textX, textY);
+                    ctx.rotate(textTilt);
+                    ctx.font = 'italic 800 72px "Segoe Script", "Brush Script MT", "Comic Sans MS", cursive';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = 'rgba(219, 39, 119, 0.24)';
+                    ctx.fillText('Hello Kitty', 3, 4);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+                    ctx.fillText('Hello Kitty', 0, 0);
+
+                    // Tiny cute white 4-point sparkles around script
+                    const drawSparkle = (sx, sy, sr) => {
+                        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+                        ctx.beginPath();
+                        ctx.moveTo(sx, sy - sr);
+                        ctx.quadraticCurveTo(sx, sy, sx + sr, sy);
+                        ctx.quadraticCurveTo(sx, sy, sx, sy + sr);
+                        ctx.quadraticCurveTo(sx, sy, sx - sr, sy);
+                        ctx.quadraticCurveTo(sx, sy, sx, sy - sr);
+                        ctx.fill();
+                    };
+                    drawSparkle(-145, -38, 13);
+                    drawSparkle(155, -32, 11);
+                    drawSparkle(115, 38, 9);
+                    ctx.restore();
+
+                    ctx.restore();
+                };
+
+                drawSideLivery(true);
+                drawSideLivery(false);
             }
 
             const map = new THREE.CanvasTexture(canvas);
-            map.wrapS = THREE.RepeatWrapping;
-            map.wrapT = THREE.RepeatWrapping;
+            map.wrapS = wrapId === 'hello_kitty' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
+            map.wrapT = wrapId === 'hello_kitty' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
             map.colorSpace = THREE.SRGBColorSpace;
+            map.anisotropy = 8;
             map.flipY = false;
 
             let bumpMap = null;
@@ -2493,7 +2675,7 @@
             return 'none';
         }
 
-        function computeCarSpaceWrapUVs(mesh, carBox) {
+        function computeCarSpaceWrapUVs(mesh, carBox, sideBounds = null) {
             const geom = mesh.geometry;
             if (!geom || !geom.attributes || !geom.attributes.position) return;
             if (!mesh.userData.origUV && geom.attributes.uv) {
@@ -2508,11 +2690,16 @@
             const pos = geom.attributes.position;
             const count = pos.count;
             const uvs = new Float32Array(count * 2);
+            const sideUvs = new Float32Array(count * 2);
             const v = new THREE.Vector3();
             const size = new THREE.Vector3();
             carBox.getSize(size);
             const carW = Math.max(0.5, size.x);
+            const carH = Math.max(0.5, size.y);
             const carL = Math.max(1.0, size.z);
+            const dMinY = sideBounds ? sideBounds.doorMinY : (carBox.min.y + carH * 0.10);
+            const dSpanY = Math.max(0.25, sideBounds ? (sideBounds.doorBeltY - sideBounds.doorMinY) : (carH * 0.56));
+            const dHalfW = Math.max(0.4, sideBounds ? sideBounds.doorHalfW : (carW * 0.46));
 
             mesh.updateWorldMatrix(true, false);
             for (let i = 0; i < count; i++) {
@@ -2524,8 +2711,18 @@
                 const vCoord = (v.z + carL * 0.5) / carL;
                 uvs[i * 2] = uCoord;
                 uvs[i * 2 + 1] = vCoord;
+
+                // Model-adaptive continuous side-livery UVs (maps painted door bottom..beltline cleanly to u ∈ [0.64..0.94] on every vehicle including Cybertruck!)
+                const yDoorNorm = Math.max(0, Math.min(1, (v.y - dMinY) / dSpanY));
+                const xAbsNorm = Math.min(1, Math.abs(v.x) / dHalfW);
+                const flank = Math.max(0, Math.min(1, (xAbsNorm - 0.62) / 0.24));
+                const sideDropSmooth = flank * (1 - yDoorNorm) * 0.30;
+                const halfU = xAbsNorm * 0.14 + sideDropSmooth;
+                sideUvs[i * 2] = Math.max(0.01, Math.min(0.99, 0.5 + Math.sign(v.x || 1) * halfU));
+                sideUvs[i * 2 + 1] = Math.max(0.0, Math.min(1.0, (v.z - carBox.min.z) / carL));
             }
             mesh.userData.wrapUV = new THREE.BufferAttribute(uvs, 2);
+            mesh.userData.sideWrapUV = new THREE.BufferAttribute(sideUvs, 2);
         }
 
         function clearActiveWrapTextures() {
@@ -2597,7 +2794,9 @@
                         mat.emissiveIntensity = 0;
                     }
                     entry.meshes.forEach(mesh => {
-                        if (useWrap && mesh.userData.wrapUV) {
+                        if (useWrap && wrapObj.useSideUV && mesh.userData.sideWrapUV) {
+                            mesh.geometry.setAttribute('uv', mesh.userData.sideWrapUV);
+                        } else if (useWrap && mesh.userData.wrapUV) {
                             mesh.geometry.setAttribute('uv', mesh.userData.wrapUV);
                         } else if (!useWrap && mesh.userData.origUV) {
                             mesh.geometry.setAttribute('uv', mesh.userData.origUV);
@@ -3838,9 +4037,38 @@
                 }
             }
 
-            // 4. Precompute symmetric planar wrap UVs + uv1 backup on all meshes
+            // 4. Precompute symmetric planar wrap UVs + model-adaptive side-livery UVs + uv1 backup on all meshes
+            const paintBox = new THREE.Box3();
+            let doorMinY = Infinity;
+            let doorHalfW = 0;
+            const vDoor = new THREE.Vector3();
+            activeGLBMaterials.filter(e => e.role === 'bodyPaint').forEach(entry => {
+                entry.meshes.forEach(mesh => {
+                    const pos = mesh.geometry && mesh.geometry.attributes && mesh.geometry.attributes.position;
+                    if (!pos) return;
+                    mesh.updateWorldMatrix(true, false);
+                    paintBox.union(new THREE.Box3().setFromObject(mesh));
+                    const step = Math.max(1, Math.floor(pos.count / 1200));
+                    for (let i = 0; i < pos.count; i += step) {
+                        vDoor.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+                        // Sample painted side-door flank between front & rear wheels (excludes mirrors & bumpers)
+                        if (Math.abs(vDoor.z) < normSize.z * 0.24 && Math.abs(vDoor.x) > normSize.x * 0.32) {
+                            if (vDoor.y < doorMinY) doorMinY = vDoor.y;
+                            if (vDoor.y < normalizedBox.min.y + normSize.y * 0.55 && Math.abs(vDoor.x) > doorHalfW) {
+                                doorHalfW = Math.abs(vDoor.x);
+                            }
+                        }
+                    }
+                });
+            });
+            const sideBounds = (!paintBox.isEmpty() && Number.isFinite(doorMinY) && doorHalfW > 0.3) ? {
+                doorMinY,
+                doorBeltY: doorMinY + (paintBox.max.y - doorMinY) * (modelId === 'cybertruck' ? 0.58 : 0.64),
+                doorHalfW
+            } : null;
+
             activeGLBMaterials.forEach(entry => {
-                entry.meshes.forEach(mesh => computeCarSpaceWrapUVs(mesh, normalizedBox));
+                entry.meshes.forEach(mesh => computeCarSpaceWrapUVs(mesh, normalizedBox, sideBounds));
             });
 
             // 5. Detect & rig rotating wheel hubs (Model S Roll_*_Group, Model 3/CT Wheel_LF/RF/LR/RR, Model Y & 2024 Model 3 4-hub split)
