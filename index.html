@@ -780,7 +780,8 @@
                 shortName: 'Model S',
                 type: 'Flagship Fastback Sedan',
                 glbPath: 'models/modelS.glb',
-                glbPaths: ['models/modelS.glb', 'models/source/2023 Model S.glb', 'models/source/modelS.glb'],
+                glbPaths: ['models/modelS.glb', 'models/source/Tesla_Model_S_2020.glb', 'models/source/modelS.glb'],
+                plaidGlbPaths: ['models/modelSPlaid.glb', 'models/source/2023 Model S.glb'],
                 basePrice: 74990,
                 base0100: 3.2,
                 baseSpeed: 240,
@@ -804,7 +805,8 @@
                 shortName: 'Model 3',
                 type: 'Highland Sport Sedan',
                 glbPath: 'models/model3.glb',
-                glbPaths: ['models/model3.glb', 'models/source/Tesla_Model_3_Performance_2024.glb', 'models/source/model3.glb'],
+                glbPaths: ['models/model3.glb', 'models/source/2024_tesla_model_3.glb', 'models/source/model3.glb'],
+                plaidGlbPaths: ['models/model3Perf.glb', 'models/source/Tesla_Model_3_Performance_2024.glb'],
                 basePrice: 42490,
                 base0100: 4.4,
                 baseSpeed: 201,
@@ -987,6 +989,13 @@
             { id: 'lowered', name: 'Track Lowered (-30 mm)', yOffset: -0.042, price: 2200, speedMod: 8 },
             { id: 'lifted', name: 'Off-Road Lift (+50 mm)', yOffset: 0.072, price: 3000, speedMod: -8 }
         ];
+
+        function getAvailableSuspensions(modelId = config.model) {
+            if (modelId === 'modelS' || modelId === 'model3') {
+                return SUSPENSIONS.filter(s => s.id !== 'lifted');
+            }
+            return SUSPENSIONS;
+        }
 
         const UNDERGLOWS = [
             { id: 'none', name: 'Off', hex: '#000000', price: 0 },
@@ -2315,25 +2324,68 @@
         function createLicensePlateTexture() {
             const c = document.createElement('canvas');
             c.width = 512;
-            c.height = 160;
+            c.height = 144;
             const ctx = c.getContext('2d');
-            ctx.fillStyle = '#0d111a';
-            ctx.fillRect(0, 0, 512, 160);
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 6;
-            ctx.strokeRect(10, 10, 492, 140);
-            ctx.fillStyle = '#f8fafc';
-            ctx.font = '800 58px Orbitron, sans-serif';
+            // Sleek dark obsidian automotive showroom plate with crisp silver frame
+            const bg = ctx.createLinearGradient(0, 0, 0, 144);
+            bg.addColorStop(0, '#141925');
+            bg.addColorStop(1, '#090c14');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, 512, 144);
+
+            // Clean brushed-silver perimeter border
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(8, 8, 496, 128);
+
+            // Subtle TESLE red accent top bar
+            ctx.fillStyle = '#e82127';
+            ctx.fillRect(196, 20, 120, 5);
+
+            // Crisp bold "TESLE STUDIO" lettering
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 44px Orbitron, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText('T E S L E', 256, 74);
+            ctx.fillText('TESLE STUDIO', 256, 76);
+
+            // Clean bottom micro-tag
             ctx.fillStyle = '#38bdf8';
-            ctx.font = '700 18px Inter, sans-serif';
-            ctx.fillText('STUDIO EDITION • ELECTRIC', 256, 126);
+            ctx.font = '700 15px Inter, sans-serif';
+            ctx.fillText('ELECTRIC PERFORMANCE', 256, 118);
+
             const tex = new THREE.CanvasTexture(c);
             tex.colorSpace = THREE.SRGBColorSpace;
-            tex.flipY = false;
+            tex.flipY = true;
+            tex.anisotropy = 8;
             return tex;
+        }
+
+        function applyPlanarPlateUVs(mesh) {
+            const geom = mesh && mesh.geometry;
+            const pos = geom && geom.attributes && geom.attributes.position;
+            if (!pos) return false;
+            mesh.updateWorldMatrix(true, false);
+            const box = new THREE.Box3().setFromObject(mesh);
+            const size = new THREE.Vector3();
+            const center = new THREE.Vector3();
+            box.getSize(size);
+            box.getCenter(center);
+            const spanX = Math.max(0.05, size.x);
+            const spanY = Math.max(0.02, size.y);
+            const isFront = center.z >= 0;
+            const uvs = new Float32Array(pos.count * 2);
+            const v = new THREE.Vector3();
+            for (let i = 0; i < pos.count; i++) {
+                v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+                // Front plate (+Z): -X is viewer-left (u=0); Rear plate (-Z): +X is viewer-left (u=0)
+                const uCoord = isFront ? ((v.x - box.min.x) / spanX) : ((box.max.x - v.x) / spanX);
+                const vCoord = (v.y - box.min.y) / spanY;
+                uvs[i * 2] = Math.max(0, Math.min(1, uCoord));
+                uvs[i * 2 + 1] = Math.max(0, Math.min(1, vCoord));
+            }
+            geom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+            return isFront;
         }
 
         function fixGodotExportedMaterial(mat, matName) {
@@ -2360,6 +2412,10 @@
                 const maxC = Math.max(mat.color.r, mat.color.g, mat.color.b);
                 if (/^tire$/i.test(name) && maxC < 0.08) {
                     mat.color.setHex(0x262b33);
+                } else if (/^spoiler$/i.test(name) && maxC < 0.08) {
+                    mat.color.setHex(0x1c212b);
+                    mat.roughness = 0.35;
+                    mat.metalness = 0.25;
                 } else if (/^reflector$/i.test(name) && maxC < 0.12) {
                     mat.color.setHex(0x991b1b);
                 } else if (maxC > 0 && maxC < 0.12 && /silver|chrome|aluminum|metal|plastic_red|arachnid/.test(name)) {
@@ -2393,40 +2449,40 @@
                 return 'bodyPaint';
             }
 
-            // 2. Real Cabin Ambient LED Strip & Infotainment Screens (Model 3 LED_Strip, Cybertruck LED, Model Y Perf Display)
-            if (/^led$|led_strip|ambient_led|cabin_led|light_strip/.test(mName)) return 'ambientLed';
-            if (/^display$|front_screen|rear_screen|touchscreen|display_screen|infotainment/.test(mName)) return 'screen';
+            // 2. Real Cabin Ambient LED Strip & Infotainment Screens (Model 3 LED_Strip / 2024 Highland strips, Cybertruck LED, Model Y Perf Display, Model S 2020 Screen)
+            if (/^led$|led_strip|ambient_led|cabin_led|light_strip|^geodoorlintsub400251mtl$|^geodoorl2intsub651mtl$/.test(mName)) return 'ambientLed';
+            if (/^screen$|^display$|front_screen|rear_screen|touchscreen|display_screen|infotainment|^geocockpithrsub000921mtl$/.test(mName)) return 'screen';
 
             // 3. Keep headlight/taillight outer clear lenses clear (Model S Headlight_Lens_Clear, Model 3/Y Perf/CT Glass_Lights, Model Y glass_headlight222)
-            if (/headlight_lens_clear|glass_lights|glass_headlight|lamp_glass|rearbumper_glass|headlight_glass|taillight_glass|logo_glass/.test(fullName) && !/car_glass_预制|^boli$/.test(mName)) {
+            if (/headlight_lens_clear|model3_2024_lamplens_clear|glass_lights|glass_headlight|lamp_glass|rearbumper_glass|headlight_glass|taillight_glass|logo_glass/.test(fullName) && !/car_glass_预制|^boli$/.test(mName)) {
                 return 'none';
             }
 
             // 4. Cabin Windows & Panoramic Glass (Model S/3/Y/Y Perf/Cybertruck)
-            if (/^boli$|^car_glass|^glass_base$|^glass_roof_panorama$|glasswindowsdark|glasstopfade|glass_interior|glass.*skybox|glasstinted|glass_tinted|glassfade|glass_rough|windshield|windscreen|window_glass|panoram/.test(mName)) {
+            if (/^boli$|^car_glass|^glass_base$|^glass_roof_panorama$|glasswindowsdark|glasstopfade|glassinteriorfade|glassfadeskybox|glasstintedfadeskybox|glassinteriortintedfade|glass_interior|glass.*skybox|glasstinted|glass_tinted|glassfade|glass_rough|geodoorl2sub31mtl|geoextwindow0021mtl|model3_2024_rightglass|windshield|windscreen|window_glass|panoram/.test(mName)) {
                 return 'glass';
             }
 
             // 5. Headlights & Taillights
-            if (/headlight_lamp_int|lamps \(emissive\)|front_white_light|headlight|head_light|drl|front_light|daytime|front_lamp|lamp_front/.test(mName)) return 'headlight';
-            if (/taillight_lamp_int|back_red_light|red_plastic|taillight|tail_light|rear_light|brake_light|stoplight|rear_lamp|lamp_rear/.test(mName)) return 'taillight';
+            if (/headlight_lamp_int|model3_2024_headlights|lamps \(emissive\)|front_white_light|headlight|head_light|drl|front_light|daytime|front_lamp|lamp_front/.test(mName)) return 'headlight';
+            if (/taillight_lamp_int|^ln12mtl$|back_red_light|red_plastic|taillight|tail_light|rear_light|brake_light|stoplight|rear_lamp|lamp_rear/.test(mName)) return 'taillight';
 
-            // 6. Brake Calipers (Model S "Car_kq", isolated "Brakes_Caliper" on Model 3 & Model Y Perf)
+            // 6. Brake Calipers (Model S "Car_kq", isolated "Brakes_Caliper" on Model 3, Model S 2020 & Model Y Perf)
             if (/caliper|^car_kq$|brake_cal|brembo/.test(mName)) return 'caliper';
 
-            // 7. Wheel Rims (Model 3 Wishbone_20, Model Y Perf Arachnid_V2_21, Cybertruck Premium_Wheel, Model Y Material_111)
-            if (/^material_111$|arachnid|premium_wheel|rim|alloy|spoke|hubcap|aero_cover|uberturbine|wheel_metal|wishbone/.test(mName) && !/steer/.test(mName)) return 'rim';
+            // 7. Wheel Rims (Model 3 Wishbone_20 / 2024 Georimblurlfsub021Mtl, Model S 2020 Tempest_Sonic_Silver, Model Y Perf Arachnid_V2_21, Cybertruck Premium_Wheel, Model Y Material_111)
+            if (/^material_111$|^georimblurlfsub021mtl$|tempest|arachnid|premium_wheel|rim|alloy|spoke|hubcap|aero_cover|uberturbine|wheel_metal|wishbone/.test(mName) && !/steer/.test(mName)) return 'rim';
 
-            // 8. Interior Seats (Model S M_Leather, Model 3 Interior Seats White, Model Y Perf White Seats, Cybertruck Seats / PUR_Seats)
-            if ((/^seats$|^pur_seats$|white seats|interior seats|^m_leather$|seatback_leather|upholster|cabin_seat|leather_seat/.test(mName)) && !/plastic|belt|pvc|paint/.test(mName)) {
+            // 8. Interior Seats (Model S M_Leather, Model 3 Interior Seats White / 2024 Model3_2024_Interior_Seats, Model Y Perf White Seats, Cybertruck Seats / PUR_Seats)
+            if ((/^seats$|^pur_seats$|white seats|interior seats|model3_2024_interior_seats|^m_leather$|seatback_leather|upholster|cabin_seat|leather_seat/.test(mName)) && !/plastic|belt|pvc|paint/.test(mName)) {
                 return 'seat';
             }
 
             // 9. Dashboard & Console Trim (exclude wood_uv0 which is Model Y Performance Carbon Fiber Spoiler!)
             if (/^interior white$|decor white|walnut|dash_trim|console_trim|interior_trim|trim_wood|dash_wood/.test(mName) || (/wood/.test(mName) && !/wood_uv0/.test(mName))) return 'dashTrim';
 
-            // 10. Body Paint (Model S Car_Paint, Model 3 Stealth Grey, Model Y Material_2125765635, Cybertruck Stainless Steel)
-            if (/^material_2125765635$|^stainless steel$|car_paint|carpaint|body_color|car_body|exterior_paint|body_main|body_red|body_white|exoskeleton|steel_body|chassis_paint|stealth grey/.test(mName)) {
+            // 10. Body Paint (Model S Car_Paint, Model 3 Stealth Grey / 2024 Geohoodsub00021Mtl, Model Y Material_2125765635, Cybertruck Stainless Steel)
+            if (/^material_2125765635$|^geohoodsub00021mtl$|^stainless steel$|car_paint|carpaint|body_color|car_body|exterior_paint|body_main|body_red|body_white|exoskeleton|steel_body|chassis_paint|stealth grey/.test(mName)) {
                 return 'bodyPaint';
             }
 
@@ -3136,6 +3192,198 @@
             return hubGroups;
         }
 
+        /**
+         * Split & rig 2024 Model 3's merged 4-wheel meshes (Tire1Mtl, Georimblurlfsub021Mtl, and the
+         * dark aero spoke triangles inside Georimblurlfsub01Mtl) into 4 centered wheel hub groups so
+         * all 4 wheels spin around their true axles on LAUNCH 0–100 and stay ground-locked on air suspension.
+         */
+        function rigModel3Wheels(gltfScene) {
+            let tireMesh = null;
+            let rimMesh = null;
+            const darkTrimMeshes = [];
+            gltfScene.traverse(obj => {
+                if (!obj.isMesh || !obj.visible) return;
+                const matNm = (Array.isArray(obj.material) ? obj.material : [obj.material])
+                    .map(mt => (mt && mt.name) || '').join(' ').trim();
+                if (/^tire1mtl$/i.test(matNm)) tireMesh = obj;
+                else if (/^georimblurlfsub021mtl$/i.test(matNm)) rimMesh = obj;
+                else if (/^georimblurlfsub01mtl$/i.test(matNm)) darkTrimMeshes.push(obj);
+            });
+            if (!tireMesh || !tireMesh.parent || !tireMesh.geometry || !tireMesh.geometry.attributes.position) return [];
+
+            const wheelParent = tireMesh.parent;
+            const tGeom = tireMesh.geometry;
+            tGeom.computeBoundingBox();
+            const tBox = tGeom.boundingBox;
+            const midX = (tBox.min.x + tBox.max.x) * 0.5;
+            const midY = (tBox.min.y + tBox.max.y) * 0.5;
+            const tPos = tGeom.attributes.position;
+            const tIdx = tGeom.index;
+            const tTris = tIdx ? Math.floor(tIdx.count / 3) : Math.floor(tPos.count / 3);
+            const tireBuckets = [[], [], [], []];
+            const bucketBoxes = [new THREE.Box3(), new THREE.Box3(), new THREE.Box3(), new THREE.Box3()];
+            const tmpV = new THREE.Vector3();
+
+            for (let t = 0; t < tTris; t++) {
+                const i0 = tIdx ? tIdx.getX(t * 3) : t * 3;
+                const i1 = tIdx ? tIdx.getX(t * 3 + 1) : t * 3 + 1;
+                const i2 = tIdx ? tIdx.getX(t * 3 + 2) : t * 3 + 2;
+                const cx = (tPos.getX(i0) + tPos.getX(i1) + tPos.getX(i2)) / 3;
+                const cy = (tPos.getY(i0) + tPos.getY(i1) + tPos.getY(i2)) / 3;
+                const b = (cx >= midX ? 0 : 2) + (cy >= midY ? 0 : 1);
+                tireBuckets[b].push(i0, i1, i2);
+                tmpV.set(tPos.getX(i0), tPos.getY(i0), tPos.getZ(i0)); bucketBoxes[b].expandByPoint(tmpV);
+                tmpV.set(tPos.getX(i1), tPos.getY(i1), tPos.getZ(i1)); bucketBoxes[b].expandByPoint(tmpV);
+                tmpV.set(tPos.getX(i2), tPos.getY(i2), tPos.getZ(i2)); bucketBoxes[b].expandByPoint(tmpV);
+            }
+            if (tireBuckets.some(b => b.length === 0)) return [];
+
+            const hubCenters = bucketBoxes.map(bx => bx.getCenter(new THREE.Vector3()).add(tireMesh.position));
+            const tireRadius = Math.max(0.5, (tBox.max.z - tBox.min.z) * 0.5);
+
+            const buildSubGeom = (srcGeom, triIndices, offsetVec) => {
+                const attrNames = Object.keys(srcGeom.attributes);
+                const vertRemap = new Map();
+                const oldVertList = [];
+                const newIndices = [];
+                for (let k = 0; k < triIndices.length; k++) {
+                    const ov = triIndices[k];
+                    let nv = vertRemap.get(ov);
+                    if (nv === undefined) {
+                        nv = oldVertList.length;
+                        vertRemap.set(ov, nv);
+                        oldVertList.push(ov);
+                    }
+                    newIndices.push(nv);
+                }
+                const subGeom = new THREE.BufferGeometry();
+                attrNames.forEach(aName => {
+                    const src = srcGeom.attributes[aName];
+                    const itemSize = src.itemSize;
+                    const arr = new Float32Array(oldVertList.length * itemSize);
+                    for (let v = 0; v < oldVertList.length; v++) {
+                        const ov = oldVertList[v];
+                        for (let c = 0; c < itemSize; c++) {
+                            let val = src.getComponent(ov, c);
+                            if (aName === 'position' && offsetVec) {
+                                val -= (c === 0 ? offsetVec.x : (c === 1 ? offsetVec.y : offsetVec.z));
+                            }
+                            arr[v * itemSize + c] = val;
+                        }
+                    }
+                    subGeom.setAttribute(aName, new THREE.BufferAttribute(arr, itemSize));
+                });
+                subGeom.setIndex(newIndices);
+                subGeom.computeBoundingBox();
+                subGeom.computeBoundingSphere();
+                return subGeom;
+            };
+
+            const hubGroups = hubCenters.map((c, idx) => {
+                const g = new THREE.Group();
+                g.name = `Model3_WheelHub_${idx}`;
+                g.position.copy(c);
+                wheelParent.add(g);
+                return g;
+            });
+
+            // 1. Add the 4 re-centered tire meshes
+            tireBuckets.forEach((triList, hIdx) => {
+                const off = hubCenters[hIdx].clone().sub(tireMesh.position);
+                const subMesh = new THREE.Mesh(buildSubGeom(tGeom, triList, off), tireMesh.material);
+                subMesh.name = `${tireMesh.name}_tireHub${hIdx}`;
+                subMesh.castShadow = tireMesh.castShadow;
+                subMesh.receiveShadow = tireMesh.receiveShadow;
+                hubGroups[hIdx].add(subMesh);
+            });
+            wheelParent.remove(tireMesh);
+            tGeom.dispose();
+
+            // 2. Split the 4 metallic rim meshes (Georimblurlfsub021Mtl) into the 4 wheel hubs
+            if (rimMesh && rimMesh.geometry && rimMesh.geometry.attributes.position) {
+                const rGeom = rimMesh.geometry;
+                const rPos = rGeom.attributes.position;
+                const rIdx = rGeom.index;
+                const rTris = rIdx ? Math.floor(rIdx.count / 3) : Math.floor(rPos.count / 3);
+                const rimBuckets = [[], [], [], []];
+                for (let t = 0; t < rTris; t++) {
+                    const i0 = rIdx ? rIdx.getX(t * 3) : t * 3;
+                    const i1 = rIdx ? rIdx.getX(t * 3 + 1) : t * 3 + 1;
+                    const i2 = rIdx ? rIdx.getX(t * 3 + 2) : t * 3 + 2;
+                    const cx = (rPos.getX(i0) + rPos.getX(i1) + rPos.getX(i2)) / 3 + rimMesh.position.x;
+                    const cy = (rPos.getY(i0) + rPos.getY(i1) + rPos.getY(i2)) / 3 + rimMesh.position.y;
+                    const cz = (rPos.getZ(i0) + rPos.getZ(i1) + rPos.getZ(i2)) / 3 + rimMesh.position.z;
+                    let bestH = 0, bestD = Infinity;
+                    for (let h = 0; h < 4; h++) {
+                        const d = (cx - hubCenters[h].x) ** 2 + (cy - hubCenters[h].y) ** 2 + (cz - hubCenters[h].z) ** 2;
+                        if (d < bestD) { bestD = d; bestH = h; }
+                    }
+                    rimBuckets[bestH].push(i0, i1, i2);
+                }
+                rimBuckets.forEach((triList, hIdx) => {
+                    if (!triList.length) return;
+                    const off = hubCenters[hIdx].clone().sub(rimMesh.position);
+                    const subMesh = new THREE.Mesh(buildSubGeom(rGeom, triList, off), rimMesh.material);
+                    subMesh.name = `${rimMesh.name}_rimHub${hIdx}`;
+                    subMesh.castShadow = rimMesh.castShadow;
+                    subMesh.receiveShadow = rimMesh.receiveShadow;
+                    hubGroups[hIdx].add(subMesh);
+                });
+                if (rimMesh.parent) rimMesh.parent.remove(rimMesh);
+                rGeom.dispose();
+            }
+
+            // 3. Extract only the dark aero wheel-spoke triangles from Georimblurlfsub01Mtl into the 4 wheel hubs
+            const spokeRad = tireRadius * 0.88;
+            const spokeHalfW = tireRadius * 0.68;
+            darkTrimMeshes.forEach(mesh => {
+                const geom = mesh.geometry;
+                const pos = geom && geom.attributes && geom.attributes.position;
+                if (!pos) return;
+                const idxAttr = geom.index;
+                const triCount = idxAttr ? Math.floor(idxAttr.count / 3) : Math.floor(pos.count / 3);
+                const hubBuckets = [[], [], [], []];
+                const keepTris = [];
+                let movedAny = false;
+                for (let t = 0; t < triCount; t++) {
+                    const i0 = idxAttr ? idxAttr.getX(t * 3) : t * 3;
+                    const i1 = idxAttr ? idxAttr.getX(t * 3 + 1) : t * 3 + 1;
+                    const i2 = idxAttr ? idxAttr.getX(t * 3 + 2) : t * 3 + 2;
+                    const cx = (pos.getX(i0) + pos.getX(i1) + pos.getX(i2)) / 3 + mesh.position.x;
+                    const cy = (pos.getY(i0) + pos.getY(i1) + pos.getY(i2)) / 3 + mesh.position.y;
+                    const cz = (pos.getZ(i0) + pos.getZ(i1) + pos.getZ(i2)) / 3 + mesh.position.z;
+                    let matchedH = -1;
+                    for (let h = 0; h < 4; h++) {
+                        if (Math.hypot(cx - hubCenters[h].x, cz - hubCenters[h].z) < spokeRad && Math.abs(cy - hubCenters[h].y) < spokeHalfW) {
+                            matchedH = h;
+                            break;
+                        }
+                    }
+                    if (matchedH >= 0) {
+                        hubBuckets[matchedH].push(i0, i1, i2);
+                        movedAny = true;
+                    } else {
+                        keepTris.push(i0, i1, i2);
+                    }
+                }
+                if (!movedAny) return;
+                hubBuckets.forEach((triList, hIdx) => {
+                    if (!triList.length) return;
+                    const off = hubCenters[hIdx].clone().sub(mesh.position);
+                    const subMesh = new THREE.Mesh(buildSubGeom(geom, triList, off), mesh.material);
+                    subMesh.name = `${mesh.name}_spokeHub${hIdx}`;
+                    subMesh.castShadow = mesh.castShadow;
+                    subMesh.receiveShadow = mesh.receiveShadow;
+                    hubGroups[hIdx].add(subMesh);
+                });
+                const keptGeom = buildSubGeom(geom, keepTris, null);
+                mesh.geometry = keptGeom;
+                geom.dispose();
+            });
+
+            return hubGroups;
+        }
+
         function getActiveAssetKey(cfg = config) {
             const m = MODELS[cfg.model];
             return (cfg.performance && m && m.plaidGlbPaths && m.plaidGlbPaths.length) ? (cfg.model + '_perf') : cfg.model;
@@ -3169,7 +3417,9 @@
             carRoot = new THREE.Group();
             const m = MODELS[modelId];
             const meta = getGLBMeta(assetKey);
-            const savedRoles = meta.roles || {};
+            const metaMatchesFile = !meta.fileName || meta.fileName === fileName;
+            const savedRoles = metaMatchesFile ? (meta.roles || {}) : {};
+            const userRotSteps = metaMatchesFile ? (meta.rotSteps || 0) : 0;
 
             // 0. Hide duplicate RHD variant nodes & Plate_EU so LHD interior/exterior is spotless
             gltfScene.traverse(obj => {
@@ -3197,16 +3447,12 @@
             box.getSize(size);
             box.getCenter(center);
 
-            // Auto-orient long axis along Z + auto-detect front (+Z) vs rear (-Z) + apply user rotation steps
-            let rotY = (meta.rotSteps || 0) * (Math.PI / 2);
-            if (size.x > size.z * 1.12) {
-                rotY += Math.PI / 2;
-            }
-            innerWrap.rotation.y = rotY;
+            // Auto-orient long axis along Z + always auto-detect front (+Z) vs rear (-Z) first, then apply user 90° offset
+            let baseRotY = (size.x > size.z * 1.12) ? (Math.PI / 2) : 0;
+            innerWrap.rotation.y = baseRotY;
             innerWrap.updateMatrixWorld(true);
 
-            // Auto-flip 180° if detected front parts (by node OR material name) sit behind rear parts
-            if (meta.rotSteps === undefined) {
+            {
                 let frontZSum = 0, frontCount = 0, rearZSum = 0, rearCount = 0;
                 const tmpBox = new THREE.Box3();
                 const tmpC = new THREE.Vector3();
@@ -3215,19 +3461,20 @@
                     const matNames = (Array.isArray(obj.material) ? obj.material : [obj.material])
                         .map(mt => (mt && mt.name) ? mt.name : '').join(' ');
                     const nm = ((obj.name || '') + ' ' + matNames).toLowerCase();
-                    if (/frunk|frontfender|frontgrille|headlight|front_white_light/.test(nm) && !/rear|trunk|headlight222/.test(nm)) {
+                    if (/frunk|frontfender|frontgrille|headlight|front_white_light|geohood|geocockpithrsub000921/.test(nm) && !/rear|trunk|headlight222/.test(nm)) {
                         tmpBox.setFromObject(obj); tmpBox.getCenter(tmpC);
                         frontZSum += tmpC.z; frontCount++;
-                    } else if (/trunk|spoiler|rearbumper|taillight|brake_lights|back_red_light/.test(nm)) {
+                    } else if (/trunk|spoiler|rearbumper|taillight|brake_lights|back_red_light|ln12mtl|geocockpithrsub000332/.test(nm)) {
                         tmpBox.setFromObject(obj); tmpBox.getCenter(tmpC);
                         rearZSum += tmpC.z; rearCount++;
                     }
                 });
                 if (frontCount > 0 && rearCount > 0 && (frontZSum / frontCount) < (rearZSum / rearCount)) {
-                    innerWrap.rotation.y += Math.PI;
-                    innerWrap.updateMatrixWorld(true);
+                    baseRotY += Math.PI;
                 }
             }
+            innerWrap.rotation.y = baseRotY + userRotSteps * (Math.PI / 2);
+            innerWrap.updateMatrixWorld(true);
 
             box = new THREE.Box3().setFromObject(innerWrap);
             box.getSize(size);
@@ -3365,13 +3612,102 @@
                         gltfScene.userData._caliperClone = cClone;
                     }
                     obj.material = gltfScene.userData._caliperClone;
+                } else if (!Array.isArray(obj.material) && /^geocockpithrsub000921mtl$/i.test(obj.material.name || '')) {
+                    // 2024 Model 3 front 15.4" touchscreen has inverted V coordinates relative to screenTex (flipY=false)
+                    const uvAttr = obj.geometry && obj.geometry.attributes && obj.geometry.attributes.uv;
+                    if (uvAttr) {
+                        for (let i = 0; i < uvAttr.count; i++) {
+                            uvAttr.setY(i, 1 - uvAttr.getY(i));
+                        }
+                        uvAttr.needsUpdate = true;
+                    }
+                } else if (!Array.isArray(obj.material) && /^ln7mtl$/i.test(obj.material.name || '')) {
+                    // 2024 Model 3 Ln7Mtl combines front LED headlights (worldZ > 0.35 * L) + white cabin seats!
+                    const geom = obj.geometry;
+                    const posAttr = geom && geom.attributes && geom.attributes.position;
+                    if (posAttr) {
+                        obj.updateWorldMatrix(true, false);
+                        const idxAttr = geom.index;
+                        const triCount = idxAttr ? Math.floor(idxAttr.count / 3) : Math.floor(posAttr.count / 3);
+                        const headIdx = [];
+                        const seatIdx = [];
+                        const vTmp = new THREE.Vector3();
+                        const zSplit = normSize.z * 0.35;
+                        for (let t = 0; t < triCount; t++) {
+                            const i0 = idxAttr ? idxAttr.getX(t * 3) : t * 3;
+                            const i1 = idxAttr ? idxAttr.getX(t * 3 + 1) : t * 3 + 1;
+                            const i2 = idxAttr ? idxAttr.getX(t * 3 + 2) : t * 3 + 2;
+                            vTmp.set(
+                                (posAttr.getX(i0) + posAttr.getX(i1) + posAttr.getX(i2)) / 3,
+                                (posAttr.getY(i0) + posAttr.getY(i1) + posAttr.getY(i2)) / 3,
+                                (posAttr.getZ(i0) + posAttr.getZ(i1) + posAttr.getZ(i2)) / 3
+                            ).applyMatrix4(obj.matrixWorld);
+                            if (vTmp.z > zSplit) headIdx.push(i0, i1, i2);
+                            else seatIdx.push(i0, i1, i2);
+                        }
+                        if (headIdx.length && seatIdx.length) {
+                            const headMat = obj.material.clone();
+                            headMat.name = 'Model3_2024_Headlights';
+                            const seatMat = obj.material.clone();
+                            seatMat.name = 'Model3_2024_Interior_Seats';
+                            geom.setIndex(headIdx.concat(seatIdx));
+                            geom.clearGroups();
+                            geom.addGroup(0, headIdx.length, 0);
+                            geom.addGroup(headIdx.length, seatIdx.length, 1);
+                            obj.material = [headMat, seatMat];
+                        }
+                    }
+                } else if (!Array.isArray(obj.material) && /^geodoorr2sub31mtl$/i.test(obj.material.name || '')) {
+                    // 2024 Model 3 Geodoorr2sub31Mtl combines right cabin glass (|worldZ| < 0.36 * L) + front/rear clear lamp lenses!
+                    const geom = obj.geometry;
+                    const posAttr = geom && geom.attributes && geom.attributes.position;
+                    if (posAttr) {
+                        obj.updateWorldMatrix(true, false);
+                        const idxAttr = geom.index;
+                        const triCount = idxAttr ? Math.floor(idxAttr.count / 3) : Math.floor(posAttr.count / 3);
+                        const glassIdx = [];
+                        const lensIdx = [];
+                        const vTmp = new THREE.Vector3();
+                        const zLimit = normSize.z * 0.36;
+                        for (let t = 0; t < triCount; t++) {
+                            const i0 = idxAttr ? idxAttr.getX(t * 3) : t * 3;
+                            const i1 = idxAttr ? idxAttr.getX(t * 3 + 1) : t * 3 + 1;
+                            const i2 = idxAttr ? idxAttr.getX(t * 3 + 2) : t * 3 + 2;
+                            vTmp.set(
+                                (posAttr.getX(i0) + posAttr.getX(i1) + posAttr.getX(i2)) / 3,
+                                (posAttr.getY(i0) + posAttr.getY(i1) + posAttr.getY(i2)) / 3,
+                                (posAttr.getZ(i0) + posAttr.getZ(i1) + posAttr.getZ(i2)) / 3
+                            ).applyMatrix4(obj.matrixWorld);
+                            if (Math.abs(vTmp.z) < zLimit) glassIdx.push(i0, i1, i2);
+                            else lensIdx.push(i0, i1, i2);
+                        }
+                        if (glassIdx.length && lensIdx.length) {
+                            const glassMat = obj.material.clone();
+                            glassMat.name = 'Model3_2024_RightGlass';
+                            const lensMat = new THREE.MeshPhysicalMaterial({
+                                color: 0xffffff,
+                                roughness: 0.06,
+                                metalness: 0.1,
+                                transparent: true,
+                                opacity: 0.24,
+                                clearcoat: 1.0,
+                                name: 'Model3_2024_LampLens_Clear'
+                            });
+                            geom.setIndex(glassIdx.concat(lensIdx));
+                            geom.clearGroups();
+                            geom.addGroup(0, glassIdx.length, 0);
+                            geom.addGroup(glassIdx.length, lensIdx.length, 1);
+                            obj.material = [glassMat, lensMat];
+                        }
+                    }
                 }
             });
 
-            // 2. Collect unique materials, fix Godot PBR brightness, upgrade to Physical & rebrand plates to TESLE
+            // 2. Collect unique materials, fix Godot PBR brightness, upgrade to Physical & rebrand plates to TESLE STUDIO
             const matMap = new Map();
             let matCounter = 0;
-            let hasBuiltinPlates = false;
+            let hasFrontPlate = false;
+            let hasRearPlate = false;
             const teslePlateTex = createLicensePlateTexture();
 
             const matRoots = donorInteriorGroup ? [gltfScene, donorInteriorGroup] : [gltfScene];
@@ -3380,17 +3716,19 @@
                 // Keep embedded baked floor shadows and transparent glass lenses out of the shadow map pass
                 const matNmJoin = (Array.isArray(obj.material) ? obj.material : [obj.material])
                     .map(mt => (mt && mt.name) ? mt.name : '').join(' ');
-                const skipShadow = /shadow|glass_headlight|lamp_glass|glass_lights|logo_glass/i.test((obj.name || '') + ' ' + matNmJoin);
+                const skipShadow = /shadow|glass_headlight|lamp_glass|glass_lights|logo_glass|model3_2024_lamplens_clear/i.test((obj.name || '') + ' ' + matNmJoin);
                 obj.castShadow = !skipShadow;
                 obj.receiveShadow = true;
 
-                // Replace factory / third-party license plates with crisp TESLE Studio plate
+                // Replace factory / third-party license plates with crisp planar-mapped TESLE STUDIO plate
                 if (/body_plate|trunk_body_plate|^plate_us\d*$/i.test(obj.name)) {
-                    hasBuiltinPlates = true;
+                    const isFront = applyPlanarPlateUVs(obj);
+                    if (isFront) hasFrontPlate = true;
+                    else hasRearPlate = true;
                     obj.material = new THREE.MeshStandardMaterial({
                         map: teslePlateTex,
-                        roughness: 0.35,
-                        metalness: 0.25
+                        roughness: 0.30,
+                        metalness: 0.22
                     });
                     return;
                 }
@@ -3407,7 +3745,7 @@
                         const mName = srcMat.name || ('Material ' + (matCounter + 1));
                         const lowName = mName.toLowerCase();
                         // Keep matte/rubber/plastic/disc meshes on lightweight MeshStandardMaterial (huge iPad Safari GPU win!)
-                        const isMatteUtility = /rubber|tire|tyre|iron_clean|black\.00|black222|black_base|^black$|04_-_default|brake|rotor|disc|underbody|plastic_exterior|tpo|shadow/i.test(lowName);
+                        const isMatteUtility = /rubber|tire|tyre|georimblurlfsub01mtl|iron_clean|black\.00|black222|black_base|^black$|04_-_default|brake|rotor|disc|underbody|plastic_exterior|tpo|shadow/i.test(lowName);
                         let mat;
                         if (isMatteUtility && (srcMat.isMeshPhysicalMaterial || srcMat.isMeshStandardMaterial)) {
                             mat = new THREE.MeshStandardMaterial();
@@ -3431,6 +3769,11 @@
                         }
 
                         fixGodotExportedMaterial(mat, mName);
+
+                        // Clamp blown-out KHR_materials_emissive_strength (10.0) on 2024 Model 3 rear 8" climate touchscreen
+                        if (/^geocockpithrsub000332mtl$/i.test(mName) && mat.emissiveIntensity > 1.2) {
+                            mat.emissiveIntensity = 0.95;
+                        }
 
                         const id = 'mat_' + (matCounter++);
                         const entry = {
@@ -3474,8 +3817,13 @@
 
             // 3. Classify every material semantically (with fallback bodyPaint heuristic!)
             let hasBodyPaint = false;
+            const hasDedicatedSeatMat = activeGLBMaterials.some(e => /^(seats|pur_seats|white seats|interior seats|m_leather)$/i.test(e.name || ''));
             activeGLBMaterials.forEach(entry => {
                 entry.autoRole = inferMaterialRole(entry.name, entry.meshNames.join(' '), entry.material);
+                // On Model S 2020 (no separate White Seats material), Interior White IS the main seat leather!
+                if (!hasDedicatedSeatMat && /^interior white$/i.test(entry.name || '')) {
+                    entry.autoRole = 'seat';
+                }
                 entry.role = savedRoles[entry.name] !== undefined ? savedRoles[entry.name] : entry.autoRole;
                 if (entry.role === 'bodyPaint') hasBodyPaint = true;
             });
@@ -3495,10 +3843,11 @@
                 entry.meshes.forEach(mesh => computeCarSpaceWrapUVs(mesh, normalizedBox));
             });
 
-            // 5. Detect & rig rotating wheel hubs (Model S Roll_*_Group, Model 3/CT Wheel_LF/RF/LR/RR, Model Y 4-hub split)
+            // 5. Detect & rig rotating wheel hubs (Model S Roll_*_Group, Model 3/CT Wheel_LF/RF/LR/RR, Model Y & 2024 Model 3 4-hub split)
             const modelYHubs = rigModelYWheels(gltfScene, normalizedBox, normSize);
-            if (modelYHubs.length === 4) {
-                wheelGroups.push(...modelYHubs);
+            const riggedHubs = modelYHubs.length === 4 ? modelYHubs : rigModel3Wheels(gltfScene);
+            if (riggedHubs.length === 4) {
+                wheelGroups.push(...riggedHubs);
             } else {
                 // Model S: Roll_LF/RF/LB/RB_Group spins tire+rim+disc+logo together while calipers stay stationary
                 gltfScene.traverse(obj => {
@@ -3555,20 +3904,22 @@
                 }
                 return false;
             };
-            if (modelYHubs.length === 4) {
-                modelYHubs.forEach(h => unsprungSet.add(h));
+            if (riggedHubs.length === 4) {
+                riggedHubs.forEach(h => unsprungSet.add(h));
                 // Also ground-lock Model Y stationary brake rotors & calipers
-                const brakeMatRe = /^(iron_clean_distorted|black222)$/i;
-                const tmpB = new THREE.Box3();
-                const maxWheelY = normalizedBox.min.y + normSize.y * 0.50;
-                gltfScene.traverse(obj => {
-                    if (!obj.isMesh || !obj.visible || hasUnsprungAncestor(obj)) return;
-                    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-                    if (mats.some(mt => mt && mt.name && brakeMatRe.test(mt.name))) {
-                        tmpB.setFromObject(obj);
-                        if (tmpB.max.y <= maxWheelY) unsprungSet.add(obj);
-                    }
-                });
+                if (modelYHubs.length === 4) {
+                    const brakeMatRe = /^(iron_clean_distorted|black222)$/i;
+                    const tmpB = new THREE.Box3();
+                    const maxWheelY = normalizedBox.min.y + normSize.y * 0.50;
+                    gltfScene.traverse(obj => {
+                        if (!obj.isMesh || !obj.visible || hasUnsprungAncestor(obj)) return;
+                        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                        if (mats.some(mt => mt && mt.name && brakeMatRe.test(mt.name))) {
+                            tmpB.setFromObject(obj);
+                            if (tmpB.max.y <= maxWheelY) unsprungSet.add(obj);
+                        }
+                    });
+                }
             } else {
                 const namedUnsprungRe = /^(car_wheel|carshadow\d*|ground_shadow\d*|wheel_(lf|rf|lr|rl|rr|lb|rb)(_spatial)?|brakes?_(lf|rf|lr|rl|rr|lb|rb)(_spatial)?)$/i;
                 gltfScene.traverse(obj => {
@@ -3614,11 +3965,11 @@
                 if (!obj.isMesh || !obj.visible) return;
                 const objNm = (obj.name || '').toLowerCase();
                 const matNm = (Array.isArray(obj.material) ? obj.material : [obj.material]).map(mt => (mt && mt.name) || '').join(' ').toLowerCase();
-                if (/^(lamp_int|headlights2?|headlights_on|drl2?)$/.test(objNm) || /front_white_light|headlight_lamp_int/.test(matNm)) {
+                if (/^(lamp_int|headlights2?|headlights_on|drl2?)$/.test(objNm) || /front_white_light|headlight_lamp_int|model3_2024_headlights/.test(matNm)) {
                     tmpLBox.setFromObject(obj);
                     tmpLBox.getCenter(tmpLCenter);
                     if (tmpLCenter.z > 0) frontLampBox.union(tmpLBox);
-                } else if (/^(trunk_lamp_int|brake_lights_(left|right|center|trunk|on)2?|parking_lights_on)$/.test(objNm) || /back_red_light|taillight_lamp_int/.test(matNm)) {
+                } else if (/^(trunk_lamp_int|brakelight_trunk|headlights_trunk|brake_lights_(left|right|center|trunk|on)2?|parking_lights_on)$/.test(objNm) || /back_red_light|taillight_lamp_int|\bln12mtl\b/.test(matNm)) {
                     tmpLBox.setFromObject(obj);
                     tmpLBox.getCenter(tmpLCenter);
                     if (tmpLCenter.z < 0) rearLampBox.union(tmpLBox);
@@ -3653,14 +4004,65 @@
             }
             activeLampAnchors = (anchors.fronts.length || anchors.rears.length) ? anchors : null;
 
-            // 7. Add subtle TESLE rear plate only if model had no built-in plate mesh
-            if (!hasBuiltinPlates) {
-                const rearPlate = new THREE.Mesh(
-                    new THREE.PlaneGeometry(0.36, 0.11),
-                    new THREE.MeshBasicMaterial({ map: teslePlateTex })
-                );
-                rearPlate.position.set(0, normalizedBox.min.y + normSize.y * 0.34, normalizedBox.min.z - 0.015);
-                rearPlate.rotation.y = Math.PI;
+            // 7. Mount flush 3D beveled "TESLE STUDIO" front and/or rear number plate whenever the .glb lacks one
+            const plateFrameMat = new THREE.MeshStandardMaterial({ color: 0x0f131c, roughness: 0.45, metalness: 0.4 });
+            const plateFaceMat = new THREE.MeshStandardMaterial({ map: teslePlateTex, roughness: 0.28, metalness: 0.18 });
+            const plateBoxMats = [plateFrameMat, plateFrameMat, plateFrameMat, plateFrameMat, plateFaceMat, plateFaceMat];
+
+            if (!hasFrontPlate) {
+                // Sample exact center front bumper surface Z at plate height so the front plate sits cleanly flush
+                const targetPlateY = normalizedBox.min.y + normSize.y * 0.26;
+                const yBandMin = targetPlateY - 0.08;
+                const yBandMax = targetPlateY + 0.08;
+                let frontBumperZ = -Infinity;
+                const vSample = new THREE.Vector3();
+                gltfScene.traverse(obj => {
+                    if (!obj.isMesh || !obj.visible || !obj.geometry || !obj.geometry.attributes.position) return;
+                    const nm = (obj.name || '').toLowerCase();
+                    if (/shadow|wheel|tire|glass|lamp|light/.test(nm)) return;
+                    const pos = obj.geometry.attributes.position;
+                    obj.updateWorldMatrix(true, false);
+                    const step = Math.max(1, Math.floor(pos.count / 1500));
+                    for (let i = 0; i < pos.count; i += step) {
+                        vSample.fromBufferAttribute(pos, i).applyMatrix4(obj.matrixWorld);
+                        if (Math.abs(vSample.x) < 0.22 && vSample.y >= yBandMin && vSample.y <= yBandMax && vSample.z > frontBumperZ) {
+                            frontBumperZ = vSample.z;
+                        }
+                    }
+                });
+                const frontZ = Number.isFinite(frontBumperZ) ? (frontBumperZ + 0.008) : (normalizedBox.max.z - 0.01);
+                const frontPlate = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.115, 0.014), plateBoxMats);
+                frontPlate.position.set(0, targetPlateY - activeGLBBaseY, frontZ);
+                frontPlate.rotation.x = -0.05;
+                bodyHolder.add(frontPlate);
+            }
+            if (!hasRearPlate) {
+                const isModel3Boot = modelId === 'model3';
+                const targetRearY = normalizedBox.min.y + normSize.y * (isModel3Boot ? 0.515 : 0.34);
+                const bandHalf = isModel3Boot ? 0.045 : 0.08;
+                const xHalf = isModel3Boot ? 0.18 : 0.22;
+                const rBandMin = targetRearY - bandHalf;
+                const rBandMax = targetRearY + bandHalf;
+                let rearBumperZ = Infinity;
+                const vRear = new THREE.Vector3();
+                gltfScene.traverse(obj => {
+                    if (!obj.isMesh || !obj.visible || !obj.geometry || !obj.geometry.attributes.position) return;
+                    const nm = (obj.name || '').toLowerCase();
+                    if (/shadow|wheel|tire|glass|lamp|light/.test(nm)) return;
+                    const pos = obj.geometry.attributes.position;
+                    obj.updateWorldMatrix(true, false);
+                    const step = Math.max(1, Math.floor(pos.count / 2500));
+                    for (let i = 0; i < pos.count; i += step) {
+                        vRear.fromBufferAttribute(pos, i).applyMatrix4(obj.matrixWorld);
+                        if (Math.abs(vRear.x) < xHalf && vRear.y >= rBandMin && vRear.y <= rBandMax && vRear.z < rearBumperZ) {
+                            rearBumperZ = vRear.z;
+                        }
+                    }
+                });
+                const rearZ = Number.isFinite(rearBumperZ) ? (rearBumperZ - 0.008) : (normalizedBox.min.z - 0.008);
+                const rearPlate = new THREE.Mesh(new THREE.BoxGeometry(isModel3Boot ? 0.38 : 0.42, 0.115, isModel3Boot ? 0.012 : 0.014), plateBoxMats);
+                rearPlate.position.set(0, targetRearY - activeGLBBaseY, rearZ);
+                rearPlate.rotation.x = isModel3Boot ? 0.14 : 0.06;
                 bodyHolder.add(rearPlate);
             }
 
@@ -4953,11 +5355,15 @@
             playClick('E5');
             const prevAssetKey = getActiveAssetKey(config);
             config = { ...config, ...patch };
+            if ((config.model === 'modelS' || config.model === 'model3') && config.suspension === 'lifted') {
+                config.suspension = 'standard';
+            }
             const assetChanged = getActiveAssetKey(config) !== prevAssetKey;
             if (patch.env) applyEnvironment();
             if (shouldRebuildCar) {
                 if (assetChanged) {
                     loadOrRebuildCar(true);
+                    if (activeCamPreset !== 'interior') setCameraPreset('hero');
                 } else if (activeMeshMode === 'glb') {
                     applyCustomizationsToGLB();
                 } else {
@@ -5257,7 +5663,7 @@
                     <div>
                         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Air Suspension Stance</h2>
                         <div class="space-y-2">
-                            ${SUSPENSIONS.map(s => `
+                            ${getAvailableSuspensions(config.model).map(s => `
                                 <button type="button" onclick="window.updateConfig({ suspension: '${s.id}' })" aria-pressed="${config.suspension === s.id}"
                                     class="game-btn touch-target w-full flex items-center justify-between p-3 rounded-2xl border transition ${config.suspension === s.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
                                     <span class="text-xs font-bold">${s.name}</span>
@@ -5369,7 +5775,8 @@
             playClick('D5');
             const assetKey = getActiveAssetKey();
             const meta = getGLBMeta(assetKey);
-            saveGLBMeta(assetKey, { rotSteps: ((meta.rotSteps || 0) + 1) % 4 });
+            const curSteps = (!meta.fileName || meta.fileName === activeGLBName) ? (meta.rotSteps || 0) : 0;
+            saveGLBMeta(assetKey, { fileName: activeGLBName, rotSteps: (curSteps + 1) % 4 });
             loadOrRebuildCar(true);
             showToast('Rotated 3D model 90° and saved orientation.');
         };
@@ -5378,7 +5785,7 @@
             const assetKey = getActiveAssetKey();
             glbCache.delete(assetKey);
             await deleteGLBFromIDB(assetKey);
-            saveGLBMeta(assetKey, { rotSteps: 0, roles: {} });
+            saveGLBMeta(assetKey, { fileName: '', rotSteps: 0, roles: {} });
             await loadOrRebuildCar(true);
             showToast(`Removed custom .GLB for ${MODELS[config.model].name}.`);
         };
@@ -5395,8 +5802,9 @@
             entry.role = role;
             const assetKey = getActiveAssetKey();
             const meta = getGLBMeta(assetKey);
-            const roles = { ...(meta.roles || {}), [entry.name]: role };
-            saveGLBMeta(assetKey, { roles });
+            const prevRoles = (!meta.fileName || meta.fileName === activeGLBName) ? (meta.roles || {}) : {};
+            const roles = { ...prevRoles, [entry.name]: role };
+            saveGLBMeta(assetKey, { fileName: activeGLBName, roles });
             applyCustomizationsToGLB();
         };
         window.resetMaterialMapping = function () {
@@ -5647,8 +6055,9 @@
             playClick('A5');
             const pick = arr => arr[Math.floor(Math.random() * arr.length)];
             const prevAssetKey = getActiveAssetKey(config);
+            const randModel = pick(Object.keys(MODELS));
             config = {
-                model: pick(Object.keys(MODELS)),
+                model: randModel,
                 performance: Math.random() > 0.45,
                 paint: pick(PAINTS).id,
                 finish: pick(FINISHES).id,
@@ -5661,7 +6070,7 @@
                 calipers: pick(CALIPERS).id,
                 tint: pick(TINTS).id,
                 spoiler: Math.random() > 0.4,
-                suspension: pick(SUSPENSIONS).id,
+                suspension: pick(getAvailableSuspensions(randModel)).id,
                 underglow: pick(UNDERGLOWS).id,
                 headlights: true,
                 env: config.env
@@ -5849,7 +6258,7 @@
                 if (q.get('steering') && STEERING_OPTIONS.some(s => s.id === q.get('steering'))) config.steering = q.get('steering');
                 if (q.get('ambient') && AMBIENT_LIGHTS.some(a => a.id === q.get('ambient'))) config.ambientLight = q.get('ambient');
                 if (q.get('wheels') && WHEELS.some(w => w.id === q.get('wheels'))) config.wheels = q.get('wheels');
-                if (q.get('suspension') && SUSPENSIONS.some(s => s.id === q.get('suspension'))) config.suspension = q.get('suspension');
+                if (q.get('suspension') && getAvailableSuspensions(config.model).some(s => s.id === q.get('suspension'))) config.suspension = q.get('suspension');
                 if (q.get('underglow') && UNDERGLOWS.some(g => g.id === q.get('underglow'))) config.underglow = q.get('underglow');
                 if (q.get('headlights') === '0') config.headlights = false;
                 if (q.get('headlights') === '1') config.headlights = true;
