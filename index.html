@@ -829,15 +829,16 @@
                 type: 'Performance Crossover SUV',
                 glbPath: 'models/modelY.glb',
                 glbPaths: ['models/modelY.glb', 'models/source/2025_tesla_model_y.glb', 'models/source/modelY.glb', 'models/source/Tesla_Model_Y.glb', 'models/source/2024 Model Y.glb'],
+                plaidGlbPaths: ['models/modelYPerf.glb', 'models/source/Tesla_Model_Y_Performance_2025.glb'],
                 basePrice: 47990,
                 base0100: 5.0,
                 baseSpeed: 217,
                 baseRange: 499,
                 plaidName: 'Performance Dual Motor',
                 plaidPrice: 7000,
-                plaid0100: 3.7,
+                plaid0100: 3.5,
                 plaidSpeed: 250,
-                plaidRange: 449,
+                plaidRange: 514,
                 length: 4.76,
                 width: 1.97,
                 height: 1.62,
@@ -2357,7 +2358,11 @@
                 }
             } else if (!mat.map && mat.color && !mat.userData.studio_paint) {
                 const maxC = Math.max(mat.color.r, mat.color.g, mat.color.b);
-                if (maxC > 0 && maxC < 0.12 && /silver|chrome|aluminum|metal|plastic_red/.test(name)) {
+                if (/^tire$/i.test(name) && maxC < 0.08) {
+                    mat.color.setHex(0x262b33);
+                } else if (/^reflector$/i.test(name) && maxC < 0.12) {
+                    mat.color.setHex(0x991b1b);
+                } else if (maxC > 0 && maxC < 0.12 && /silver|chrome|aluminum|metal|plastic_red|arachnid/.test(name)) {
                     mat.color.setRGB(
                         Math.pow(mat.color.r, 0.45),
                         Math.pow(mat.color.g, 0.45),
@@ -2368,32 +2373,37 @@
             if (/^brakes$/.test(name) && mat.roughness === 0) {
                 mat.roughness = 0.28;
             }
+            if (/hidden|inactive/i.test(name)) {
+                mat.transparent = true;
+                mat.opacity = 0;
+                mat.visible = false;
+            }
         }
 
         function inferMaterialRole(matName, meshNamesJoined, mat) {
             const mName = (matName || '').toLowerCase();
             const fullName = (mName + ' ' + (meshNamesJoined || '')).toLowerCase();
 
-            // 0. Never touch baked floor shadows or rubber tires
-            if (/shadow/.test(mName)) return 'none';
+            // 0. Never touch baked floor shadows, hidden studio variants, or rubber tires
+            if (/shadow|hidden|inactive/.test(mName)) return 'none';
             if (/^tires?$|premium_tire|rubber|sidewall|tread/.test(mName)) return 'none';
 
-            // 1. Direct glTF extras detection (Godot / official-style Model 3 & Cybertruck: Stealth Grey, Stainless Steel)
+            // 1. Direct glTF extras detection (Godot / official-style Model 3, Model Y Perf & Cybertruck)
             if (mat && mat.userData && (mat.userData.studio_paint || (mat.userData.godot && mat.userData.godot.kind === 'car_paint'))) {
                 return 'bodyPaint';
             }
 
-            // 2. Real Cabin Ambient LED Strip & Infotainment Screens (Model 3 LED_Strip & Cybertruck LED)
+            // 2. Real Cabin Ambient LED Strip & Infotainment Screens (Model 3 LED_Strip, Cybertruck LED, Model Y Perf Display)
             if (/^led$|led_strip|ambient_led|cabin_led|light_strip/.test(mName)) return 'ambientLed';
-            if (/front_screen|rear_screen|touchscreen|display_screen|infotainment/.test(mName)) return 'screen';
+            if (/^display$|front_screen|rear_screen|touchscreen|display_screen|infotainment/.test(mName)) return 'screen';
 
-            // 3. Keep headlight/taillight outer clear lenses clear (Model S Headlight_Lens_Clear, Model 3/CT Glass_Lights, Model Y glass_headlight222)
+            // 3. Keep headlight/taillight outer clear lenses clear (Model S Headlight_Lens_Clear, Model 3/Y Perf/CT Glass_Lights, Model Y glass_headlight222)
             if (/headlight_lens_clear|glass_lights|glass_headlight|lamp_glass|rearbumper_glass|headlight_glass|taillight_glass|logo_glass/.test(fullName) && !/car_glass_预制|^boli$/.test(mName)) {
                 return 'none';
             }
 
-            // 4. Cabin Windows & Panoramic Glass (Model S/3/Y/Cybertruck)
-            if (/^boli$|^car_glass|^glass_base$|^glass_roof_panorama$|glass_interior|glass.*skybox|glasstinted|glass_tinted|glassfade|glass_rough|windshield|windscreen|window_glass|panoram/.test(mName)) {
+            // 4. Cabin Windows & Panoramic Glass (Model S/3/Y/Y Perf/Cybertruck)
+            if (/^boli$|^car_glass|^glass_base$|^glass_roof_panorama$|glasswindowsdark|glasstopfade|glass_interior|glass.*skybox|glasstinted|glass_tinted|glassfade|glass_rough|windshield|windscreen|window_glass|panoram/.test(mName)) {
                 return 'glass';
             }
 
@@ -2401,19 +2411,19 @@
             if (/headlight_lamp_int|lamps \(emissive\)|front_white_light|headlight|head_light|drl|front_light|daytime|front_lamp|lamp_front/.test(mName)) return 'headlight';
             if (/taillight_lamp_int|back_red_light|red_plastic|taillight|tail_light|rear_light|brake_light|stoplight|rear_lamp|lamp_rear/.test(mName)) return 'taillight';
 
-            // 6. Brake Calipers (including Model S "Car_kq")
+            // 6. Brake Calipers (Model S "Car_kq", isolated "Brakes_Caliper" on Model 3 & Model Y Perf)
             if (/caliper|^car_kq$|brake_cal|brembo/.test(mName)) return 'caliper';
 
-            // 7. Wheel Rims (Model 3 Wishbone_20, Cybertruck Premium_Wheel, Model Y Material_111)
-            if (/^material_111$|premium_wheel|rim|alloy|spoke|hubcap|aero_cover|uberturbine|wheel_metal|wishbone/.test(mName) && !/steer/.test(mName)) return 'rim';
+            // 7. Wheel Rims (Model 3 Wishbone_20, Model Y Perf Arachnid_V2_21, Cybertruck Premium_Wheel, Model Y Material_111)
+            if (/^material_111$|arachnid|premium_wheel|rim|alloy|spoke|hubcap|aero_cover|uberturbine|wheel_metal|wishbone/.test(mName) && !/steer/.test(mName)) return 'rim';
 
-            // 8. Interior Seats (Model S M_Leather, Model 3 Interior Seats White, Cybertruck Seats / PUR_Seats)
-            if ((/^seats$|^pur_seats$|interior seats|^m_leather$|seatback_leather|upholster|cabin_seat|leather_seat/.test(mName)) && !/plastic|belt|pvc|paint/.test(mName)) {
+            // 8. Interior Seats (Model S M_Leather, Model 3 Interior Seats White, Model Y Perf White Seats, Cybertruck Seats / PUR_Seats)
+            if ((/^seats$|^pur_seats$|white seats|interior seats|^m_leather$|seatback_leather|upholster|cabin_seat|leather_seat/.test(mName)) && !/plastic|belt|pvc|paint/.test(mName)) {
                 return 'seat';
             }
 
-            // 9. Dashboard & Console Trim
-            if (/decor white|wood|walnut|dash_trim|console_trim|interior_trim|trim_wood|dash_wood/.test(mName)) return 'dashTrim';
+            // 9. Dashboard & Console Trim (exclude wood_uv0 which is Model Y Performance Carbon Fiber Spoiler!)
+            if (/^interior white$|decor white|walnut|dash_trim|console_trim|interior_trim|trim_wood|dash_wood/.test(mName) || (/wood/.test(mName) && !/wood_uv0/.test(mName))) return 'dashTrim';
 
             // 10. Body Paint (Model S Car_Paint, Model 3 Stealth Grey, Model Y Material_2125765635, Cybertruck Stainless Steel)
             if (/^material_2125765635$|^stainless steel$|car_paint|carpaint|body_color|car_body|exterior_paint|body_main|body_red|body_white|exoskeleton|steel_body|chassis_paint|stealth grey/.test(mName)) {
@@ -3126,7 +3136,19 @@
             return hubGroups;
         }
 
-        function mountGLBScene(gltfScene, modelId, fileName) {
+        function getActiveAssetKey(cfg = config) {
+            const m = MODELS[cfg.model];
+            return (cfg.performance && m && m.plaidGlbPaths && m.plaidGlbPaths.length) ? (cfg.model + '_perf') : cfg.model;
+        }
+
+        function getCandidateGLBPaths(cfg = config) {
+            const m = MODELS[cfg.model];
+            if (!m) return [];
+            if (cfg.performance && m.plaidGlbPaths && m.plaidGlbPaths.length) return m.plaidGlbPaths;
+            return m.glbPaths || [m.glbPath];
+        }
+
+        function mountGLBScene(gltfScene, modelId, fileName, assetKey = getActiveAssetKey(), donorInteriorGroup = null) {
             if (carRoot) {
                 scene.remove(carRoot);
                 disposeObject3D(carRoot);
@@ -3146,13 +3168,13 @@
 
             carRoot = new THREE.Group();
             const m = MODELS[modelId];
-            const meta = getGLBMeta(modelId);
+            const meta = getGLBMeta(assetKey);
             const savedRoles = meta.roles || {};
 
             // 0. Hide duplicate RHD variant nodes & Plate_EU so LHD interior/exterior is spotless
             gltfScene.traverse(obj => {
                 if (!obj.name) return;
-                if (/_rhd\b|rhd_spatial|^plate_eu\d*$/i.test(obj.name)) {
+                if (/_rhd\b|^rhd$|rhd_spatial|^plate_eu\d*$/i.test(obj.name)) {
                     obj.visible = false;
                 }
                 if (/^spoiler/i.test(obj.name)) {
@@ -3248,6 +3270,23 @@
             };
             activeLampAnchors = null;
 
+            // 1a. If transplanting Model Y Performance real 3D interior into Model Y Dual Motor AWD,
+            // hide Model Y's flat-black dummy interior (Object_25) and mount the normalized 3D interior cleanly!
+            if (donorInteriorGroup) {
+                gltfScene.traverse(obj => {
+                    if (!obj.isMesh || !obj.visible) return;
+                    if (/^object_25$/i.test(obj.name || '')) {
+                        obj.visible = false;
+                    }
+                });
+                bodyHolder.add(donorInteriorGroup);
+                // Subtle 97% inset around cabin center so zero interior walls ever clip through exterior panels
+                const inset = 0.97;
+                donorInteriorGroup.scale.setScalar(inset);
+                donorInteriorGroup.position.set(0, 0.75 * (1 - inset), 0);
+                donorInteriorGroup.updateMatrixWorld(true);
+            }
+
             // 1b. Isolate Model S shared lamp housings & clear lamp lenses BEFORE material grouping
             let msHeadlightClone = null;
             let msTaillightClone = null;
@@ -3317,6 +3356,15 @@
                         });
                     }
                     obj.material = msClearLensClone;
+                } else if (/^caliper_(perf|std)_/i.test(nm) && !Array.isArray(obj.material) && /^brakes$/i.test(obj.material.name || '')) {
+                    // Isolate brake calipers from brake rotors on Godot models (Model 3 Perf, Model Y Perf, Cybertruck)
+                    if (!gltfScene.userData._caliperClone) {
+                        const cClone = obj.material.clone();
+                        cClone.name = 'Brakes_Caliper';
+                        cClone.map = null;
+                        gltfScene.userData._caliperClone = cClone;
+                    }
+                    obj.material = gltfScene.userData._caliperClone;
                 }
             });
 
@@ -3326,7 +3374,8 @@
             let hasBuiltinPlates = false;
             const teslePlateTex = createLicensePlateTexture();
 
-            gltfScene.traverse(obj => {
+            const matRoots = donorInteriorGroup ? [gltfScene, donorInteriorGroup] : [gltfScene];
+            matRoots.forEach(rootObj => rootObj.traverse(obj => {
                 if (!obj.isMesh || !obj.visible) return;
                 // Keep embedded baked floor shadows and transparent glass lenses out of the shadow map pass
                 const matNmJoin = (Array.isArray(obj.material) ? obj.material : [obj.material])
@@ -3419,7 +3468,7 @@
                     return entry.material;
                 });
                 obj.material = Array.isArray(obj.material) ? upgraded : upgraded[0];
-            });
+            }));
 
             activeGLBMaterials = Array.from(matMap.values());
 
@@ -3458,11 +3507,11 @@
                         wheelGroups.push(obj);
                     }
                 });
-                // Model 3 & Cybertruck: Wheel_LF/RF/LR/RR (or Wheel_Wishbone / Wheel_Cybertruck)
+                // Model 3, Model Y Performance & Cybertruck: Wheel_LF/RF/LR/RL/RR
                 if (wheelGroups.length === 0) {
                     gltfScene.traverse(obj => {
                         if (!obj.name || !obj.visible) return;
-                        if (/^wheel_(lf|rf|lr|rr)$/i.test(obj.name)) {
+                        if (/^wheel_(lf|rf|lr|rl|rr)$/i.test(obj.name)) {
                             wheelGroups.push(obj);
                         }
                     });
@@ -3516,7 +3565,7 @@
                     }
                 });
             } else {
-                const namedUnsprungRe = /^(car_wheel|carshadow\d*|ground_shadow\d*|wheel_(lf|rf|lr|rr|lb|rb)(_spatial)?|brakes?_(lf|rf|lr|rr|lb|rb)(_spatial)?)$/i;
+                const namedUnsprungRe = /^(car_wheel|carshadow\d*|ground_shadow\d*|wheel_(lf|rf|lr|rl|rr|lb|rb)(_spatial)?|brakes?_(lf|rf|lr|rl|rr|lb|rb)(_spatial)?)$/i;
                 gltfScene.traverse(obj => {
                     if (!obj.visible || !obj.name || hasUnsprungAncestor(obj)) return;
                     if (namedUnsprungRe.test(obj.name)) {
@@ -3560,11 +3609,11 @@
                 if (!obj.isMesh || !obj.visible) return;
                 const objNm = (obj.name || '').toLowerCase();
                 const matNm = (Array.isArray(obj.material) ? obj.material : [obj.material]).map(mt => (mt && mt.name) || '').join(' ').toLowerCase();
-                if (/^(lamp_int|headlights2?|drl2?)$/.test(objNm) || /front_white_light|headlight_lamp_int/.test(matNm)) {
+                if (/^(lamp_int|headlights2?|headlights_on|drl2?)$/.test(objNm) || /front_white_light|headlight_lamp_int/.test(matNm)) {
                     tmpLBox.setFromObject(obj);
                     tmpLBox.getCenter(tmpLCenter);
                     if (tmpLCenter.z > 0) frontLampBox.union(tmpLBox);
-                } else if (/^(trunk_lamp_int|brake_lights_(left|right|center|trunk)2?)$/.test(objNm) || /back_red_light|taillight_lamp_int/.test(matNm)) {
+                } else if (/^(trunk_lamp_int|brake_lights_(left|right|center|trunk|on)2?|parking_lights_on)$/.test(objNm) || /back_red_light|taillight_lamp_int/.test(matNm)) {
                     tmpLBox.setFromObject(obj);
                     tmpLBox.getCenter(tmpLCenter);
                     if (tmpLCenter.z < 0) rearLampBox.union(tmpLBox);
@@ -3641,6 +3690,100 @@
         }
 
         /**
+         * Extract the real 3D interior (Interior, LHD, Seats, Seats_Perf, Display) from
+         * Tesla_Model_Y_Performance_2025.glb so Model Y Dual Motor AWD shares the exact same luxury cabin.
+         */
+        async function buildModelYDonorInterior(targetLength) {
+            try {
+                let perfCached = glbCache.get('modelY_perf');
+                if (!perfCached && window.location.protocol !== 'file:') {
+                    const perfPaths = (MODELS.modelY && MODELS.modelY.plaidGlbPaths) || [];
+                    for (const p of perfPaths) {
+                        try {
+                            const resp = await fetch(encodeURI(p), { method: 'GET' });
+                            if (resp.ok && !(resp.headers.get('content-type') || '').toLowerCase().includes('text/html')) {
+                                const buf = await resp.arrayBuffer();
+                                perfCached = { source: 'local', fileName: p.split('/').pop(), buffer: buf };
+                                glbCache.set('modelY_perf', perfCached);
+                                break;
+                            }
+                        } catch (e) { }
+                    }
+                }
+                if (!perfCached || !perfCached.buffer) return null;
+
+                const donorGltf = await new Promise((resolve, reject) => {
+                    gltfLoader.parse(perfCached.buffer.slice(0), '', resolve, reject);
+                });
+                const donorScene = donorGltf.scene;
+                donorScene.traverse(obj => {
+                    if (obj.name && /_rhd\b|^rhd$|rhd_spatial|^plate_eu\d*$/i.test(obj.name)) obj.visible = false;
+                });
+
+                const donorWrap = new THREE.Group();
+                donorWrap.add(donorScene);
+                donorWrap.updateMatrixWorld(true);
+
+                let box = new THREE.Box3().setFromObject(donorWrap);
+                const size = new THREE.Vector3();
+                const center = new THREE.Vector3();
+                box.getSize(size);
+                if (size.x > size.z * 1.12) donorWrap.rotation.y += Math.PI / 2;
+                donorWrap.updateMatrixWorld(true);
+
+                // Orient +Z forward using headlights vs taillights
+                let frontZSum = 0, frontC = 0, rearZSum = 0, rearC = 0;
+                const tb = new THREE.Box3();
+                const tc = new THREE.Vector3();
+                donorScene.traverse(obj => {
+                    if (!obj.isMesh || !obj.visible) return;
+                    const nm = (obj.name || '').toLowerCase();
+                    if (/headlights_on|^drl$/.test(nm)) { tb.setFromObject(obj); tb.getCenter(tc); frontZSum += tc.z; frontC++; }
+                    else if (/brake_lights_on|parking_lights_on/.test(nm)) { tb.setFromObject(obj); tb.getCenter(tc); rearZSum += tc.z; rearC++; }
+                });
+                if (frontC > 0 && rearC > 0 && (frontZSum / frontC) < (rearZSum / rearC)) {
+                    donorWrap.rotation.y += Math.PI;
+                    donorWrap.updateMatrixWorld(true);
+                }
+
+                box = new THREE.Box3().setFromObject(donorWrap);
+                box.getSize(size);
+                const scaleFactor = targetLength / Math.max(size.x, size.z, 0.001);
+                donorWrap.scale.setScalar(scaleFactor);
+                donorWrap.updateMatrixWorld(true);
+
+                box = new THREE.Box3().setFromObject(donorWrap);
+                box.getCenter(center);
+                donorWrap.position.x -= center.x;
+                donorWrap.position.z -= center.z;
+                donorWrap.position.y -= box.min.y;
+                donorWrap.updateMatrixWorld(true);
+
+                // Reparent ONLY the real 3D interior nodes (both Mesh and multi-primitive Group nodes!)
+                const interiorHolder = new THREE.Group();
+                interiorHolder.name = 'transplanted-my-interior';
+                const keepNodes = [];
+                donorScene.traverse(obj => {
+                    if (!obj.visible || !obj.name) return;
+                    if (/^(interior|lhd|seats|seats_perf|display)$/i.test(obj.name)) {
+                        keepNodes.push(obj);
+                    }
+                });
+                keepNodes.forEach(node => {
+                    node.updateWorldMatrix(true, true);
+                    interiorHolder.attach(node);
+                });
+
+                // Free all unused exterior meshes/geometries from the donor parse immediately
+                disposeObject3D(donorWrap);
+                return keepNodes.length ? interiorHolder : null;
+            } catch (e) {
+                console.warn('Model Y donor interior skipped:', e);
+                return null;
+            }
+        }
+
+        /**
          * Load current model:
          * 1. Check in-memory cache / IndexedDB user upload
          * 2. Try fetching local models/<modelId>.glb
@@ -3649,22 +3792,23 @@
         async function loadOrRebuildCar(forceReloadAsset = false) {
             const myGen = ++loadGeneration;
             const modelId = config.model;
+            const assetKey = getActiveAssetKey(config);
             const m = MODELS[modelId];
 
-            // Fast-path: if already displaying the loaded GLB for this model and not reloading
-            if (!forceReloadAsset && activeMeshMode === 'glb' && carRoot && carRoot.userData.modelId === modelId) {
+            // Fast-path: if already displaying the loaded GLB for this model + powertrain and not reloading
+            if (!forceReloadAsset && activeMeshMode === 'glb' && carRoot && carRoot.userData.assetKey === assetKey) {
                 applyCustomizationsToGLB();
                 return;
             }
 
             // 1. Check memory cache or IndexedDB
-            let cached = glbCache.get(modelId);
+            let cached = glbCache.get(assetKey);
             if (!cached) {
-                const stored = await getGLBFromIDB(modelId);
+                const stored = await getGLBFromIDB(assetKey);
                 if (myGen !== loadGeneration) return;
                 if (stored && stored.buffer) {
                     cached = { source: 'idb', fileName: stored.fileName, buffer: stored.buffer };
-                    glbCache.set(modelId, cached);
+                    glbCache.set(assetKey, cached);
                 }
             }
 
@@ -3675,8 +3819,14 @@
                         gltfLoader.parse(cached.buffer.slice(0), '', resolve, reject);
                     });
                     if (myGen !== loadGeneration) return;
-                    mountGLBScene(gltf.scene, modelId, cached.fileName);
+                    let donorInterior = null;
+                    if (assetKey === 'modelY' && /2025_tesla_model_y/i.test(cached.fileName)) {
+                        donorInterior = await buildModelYDonorInterior(m.length);
+                        if (myGen !== loadGeneration) return;
+                    }
+                    mountGLBScene(gltf.scene, modelId, cached.fileName, assetKey, donorInterior);
                     carRoot.userData.modelId = modelId;
+                    carRoot.userData.assetKey = assetKey;
                     setLoaderOverlay(false);
                     if (activeTab === 'model') renderTabContent();
                     return;
@@ -3688,7 +3838,7 @@
 
             // 2. Try fetching candidate local .glb paths (models/modelX.glb & models/source/*.glb)
             if (window.location.protocol !== 'file:') {
-                const candidates = m.glbPaths || [m.glbPath];
+                const candidates = getCandidateGLBPaths(config);
                 for (const candidatePath of candidates) {
                     try {
                         const resp = await fetch(encodeURI(candidatePath), { method: 'GET' });
@@ -3700,13 +3850,20 @@
                                 setLoaderOverlay(true, `Loading ${fileName}...`, 55);
                                 const buf = await resp.arrayBuffer();
                                 if (myGen !== loadGeneration) return;
-                                glbCache.set(modelId, { source: 'local', fileName, buffer: buf });
+                                glbCache.set(assetKey, { source: 'local', fileName, buffer: buf });
                                 const gltf = await new Promise((resolve, reject) => {
                                     gltfLoader.parse(buf.slice(0), '', resolve, reject);
                                 });
                                 if (myGen !== loadGeneration) return;
-                                mountGLBScene(gltf.scene, modelId, fileName);
+                                let donorInterior = null;
+                                if (assetKey === 'modelY' && /2025_tesla_model_y/i.test(fileName)) {
+                                    setLoaderOverlay(true, `Upgrading ${m.shortName} 3D interior...`, 82);
+                                    donorInterior = await buildModelYDonorInterior(m.length);
+                                    if (myGen !== loadGeneration) return;
+                                }
+                                mountGLBScene(gltf.scene, modelId, fileName, assetKey, donorInterior);
                                 carRoot.userData.modelId = modelId;
+                                carRoot.userData.assetKey = assetKey;
                                 setLoaderOverlay(false);
                                 if (activeTab === 'model') renderTabContent();
                                 return;
@@ -3734,6 +3891,7 @@
                 return;
             }
             const modelId = config.model;
+            const assetKey = getActiveAssetKey(config);
             setLoaderOverlay(true, `Importing ${mainFile.name}...`, 40);
             const blobUrls = [];
             try {
@@ -3743,8 +3901,8 @@
                     gltf = await new Promise((resolve, reject) => {
                         gltfLoader.parse(buffer.slice(0), '', resolve, reject);
                     });
-                    glbCache.set(modelId, { source: 'idb', fileName: mainFile.name, buffer });
-                    await saveGLBToIDB(modelId, mainFile.name, buffer);
+                    glbCache.set(assetKey, { source: 'idb', fileName: mainFile.name, buffer });
+                    await saveGLBToIDB(assetKey, mainFile.name, buffer);
                 } else {
                     // Multi-file .gltf + .bin + textures/ resolver
                     const fileMap = new Map();
@@ -3768,8 +3926,9 @@
                     gltf = await new Promise((resolve, reject) => tempLoader.load(mainUrl, resolve, undefined, reject));
                 }
 
-                mountGLBScene(gltf.scene, modelId, mainFile.name);
+                mountGLBScene(gltf.scene, modelId, mainFile.name, assetKey);
                 carRoot.userData.modelId = modelId;
+                carRoot.userData.assetKey = assetKey;
                 setLoaderOverlay(false);
                 playSuccess();
                 showToast(`✨ Loaded HD 3D mesh "${mainFile.name}" for ${MODELS[modelId].name}!`, 'success');
@@ -4787,11 +4946,12 @@
 
         function updateConfig(patch, shouldRebuildCar = true) {
             playClick('E5');
-            const modelChanged = patch.model && patch.model !== config.model;
+            const prevAssetKey = getActiveAssetKey(config);
             config = { ...config, ...patch };
+            const assetChanged = getActiveAssetKey(config) !== prevAssetKey;
             if (patch.env) applyEnvironment();
             if (shouldRebuildCar) {
-                if (modelChanged) {
+                if (assetChanged) {
                     loadOrRebuildCar(true);
                 } else if (activeMeshMode === 'glb') {
                     applyCustomizationsToGLB();
@@ -5202,16 +5362,18 @@
         };
         window.rotateGLBModel = function () {
             playClick('D5');
-            const meta = getGLBMeta(config.model);
-            saveGLBMeta(config.model, { rotSteps: ((meta.rotSteps || 0) + 1) % 4 });
+            const assetKey = getActiveAssetKey();
+            const meta = getGLBMeta(assetKey);
+            saveGLBMeta(assetKey, { rotSteps: ((meta.rotSteps || 0) + 1) % 4 });
             loadOrRebuildCar(true);
             showToast('Rotated 3D model 90° and saved orientation.');
         };
         window.clearCustomGLB = async function () {
             playClick('B4');
-            glbCache.delete(config.model);
-            await deleteGLBFromIDB(config.model);
-            saveGLBMeta(config.model, { rotSteps: 0, roles: {} });
+            const assetKey = getActiveAssetKey();
+            glbCache.delete(assetKey);
+            await deleteGLBFromIDB(assetKey);
+            saveGLBMeta(assetKey, { rotSteps: 0, roles: {} });
             await loadOrRebuildCar(true);
             showToast(`Removed custom .GLB for ${MODELS[config.model].name}.`);
         };
@@ -5226,13 +5388,14 @@
             const entry = activeGLBMaterials.find(e => e.id === entryId);
             if (!entry) return;
             entry.role = role;
-            const meta = getGLBMeta(config.model);
+            const assetKey = getActiveAssetKey();
+            const meta = getGLBMeta(assetKey);
             const roles = { ...(meta.roles || {}), [entry.name]: role };
-            saveGLBMeta(config.model, { roles });
+            saveGLBMeta(assetKey, { roles });
             applyCustomizationsToGLB();
         };
         window.resetMaterialMapping = function () {
-            saveGLBMeta(config.model, { roles: {} });
+            saveGLBMeta(getActiveAssetKey(), { roles: {} });
             activeGLBMaterials.forEach(e => { e.role = e.autoRole; });
             applyCustomizationsToGLB();
             renderMaterialMapper();
@@ -5478,7 +5641,7 @@
             initAudio();
             playClick('A5');
             const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-            const prevModel = config.model;
+            const prevAssetKey = getActiveAssetKey(config);
             config = {
                 model: pick(Object.keys(MODELS)),
                 performance: Math.random() > 0.45,
@@ -5498,7 +5661,7 @@
                 headlights: true,
                 env: config.env
             };
-            loadOrRebuildCar(config.model !== prevModel);
+            loadOrRebuildCar(getActiveAssetKey(config) !== prevAssetKey);
             updateSpecsUI();
             renderTabContent();
             showToast('🎲 Generated custom Tesle build!');
@@ -5614,10 +5777,10 @@
 
             document.getElementById('btn-reset').addEventListener('click', () => {
                 playClick('B4');
-                const prevModel = config.model;
+                const prevAssetKey = getActiveAssetKey(config);
                 config = { ...defaultState };
                 applyEnvironment();
-                loadOrRebuildCar(config.model !== prevModel);
+                loadOrRebuildCar(getActiveAssetKey(config) !== prevAssetKey);
                 updateSpecsUI();
                 renderTabContent();
                 showToast('Tesle build reset to factory defaults.');
@@ -5671,6 +5834,8 @@
             try {
                 const q = new URLSearchParams(window.location.search);
                 if (q.get('model') && MODELS[q.get('model')]) config.model = q.get('model');
+                if (q.get('perf') === '1' || q.get('performance') === '1') config.performance = true;
+                if (q.get('perf') === '0' || q.get('performance') === '0') config.performance = false;
                 if (q.get('paint') && PAINTS.some(p => p.id === q.get('paint'))) config.paint = q.get('paint');
                 if (q.get('wrap') && WRAPS.some(w => w.id === q.get('wrap'))) config.wrap = q.get('wrap');
                 if (q.get('finish') && FINISHES.some(f => f.id === q.get('finish'))) config.finish = q.get('finish');
