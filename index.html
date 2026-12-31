@@ -458,18 +458,23 @@
                     </div>
                 </header>
 
-                <!-- MODEL MESH SOURCE STATUS BADGE (HD GLB vs Procedural Fallback) -->
-                <div class="flex items-center justify-between gap-2">
+                <!-- MODEL MESH SOURCE STATUS BADGE & 5TH MODEL VIP UNLOCK PILL -->
+                <div class="flex flex-wrap items-center justify-between gap-1.5 min-w-0">
                     <button id="mesh-status-pill" type="button" onclick="window.triggerGLBUpload()"
-                        class="glass-panel game-btn pointer-events-auto px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold text-slate-200 hover:text-white flex items-center gap-1.5 shadow">
-                        <span id="mesh-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                        <span id="mesh-status-text">Procedural Preview • Drop or Load .GLB</span>
+                        class="glass-panel game-btn pointer-events-auto max-w-full min-w-0 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold text-slate-200 hover:text-white flex items-center gap-1.5 shadow">
+                        <span id="mesh-status-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                        <span id="mesh-status-text" class="truncate">Procedural Preview • Drop or Load .GLB</span>
+                    </button>
+                    <button id="vip-unlock-pill" type="button" onclick="window.handleVipPillClick()"
+                        class="glass-panel game-btn pointer-events-auto max-w-full min-w-0 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-amber-300 border-amber-400/45 hover:border-amber-300 flex items-center gap-1.5 shadow-lg">
+                        <span id="vip-pill-icon" class="shrink-0" aria-hidden="true">🔒</span>
+                        <span id="vip-pill-text" class="truncate">911 GT3 RS • $0 / $250k</span>
                     </button>
                 </div>
 
                 <!-- CLIENT CHALLENGE ORDER CARD -->
                 <section id="challenge-panel" aria-label="Active Client Challenge Order"
-                    class="hidden pointer-events-auto w-full sm:w-80 max-h-[30vh] sm:max-h-[55vh] overflow-y-auto glass-panel rounded-2xl p-3 sm:p-3.5 border-sky-500/40 shadow-2xl animate-slide-up">
+                    class="hidden pointer-events-auto w-full sm:w-80 max-h-[34vh] sm:max-h-[60vh] overflow-y-auto glass-panel rounded-2xl p-3 sm:p-3.5 border-sky-500/40 shadow-2xl animate-slide-up">
                     <div class="flex items-center justify-between gap-2 mb-1.5">
                         <div class="flex items-center gap-2 min-w-0">
                             <span
@@ -496,6 +501,28 @@
                         <button id="btn-deliver-order" type="button"
                             class="game-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 disabled:opacity-40 disabled:cursor-not-allowed">
                             Deliver Build
+                        </button>
+                    </div>
+                    <!-- LIVE 5TH MODEL VIP REWARD TRACKER -->
+                    <div id="challenge-vip-tracker"
+                        class="mt-3 pt-2.5 border-t border-white/10 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2 text-[10px] font-bold">
+                            <span class="text-amber-300 flex items-center gap-1 truncate">
+                                <span id="challenge-vip-icon" aria-hidden="true">🔒</span>
+                                <span>5th Model: Porsche 911 GT3 RS</span>
+                            </span>
+                            <span id="challenge-vip-progress-text"
+                                class="font-telemetry text-slate-200 shrink-0">$0 / $250,000</span>
+                        </div>
+                        <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                            <div id="challenge-vip-bar"
+                                class="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300"
+                                style="width:0%"></div>
+                        </div>
+                        <button id="btn-challenge-unlock-porsche" type="button"
+                            onclick="window.handleChallengeVipAction()"
+                            class="hidden game-btn w-full mt-1 px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 shadow-lg">
+                            🔓 Unlock Porsche 911 GT3 RS
                         </button>
                     </div>
                 </section>
@@ -754,6 +781,76 @@
         </div>
     </div>
 
+    <!-- 5TH MODEL VIP UNLOCK MODAL (PORSCHE 911 GT3 RS) -->
+    <div id="vip-unlock-modal" role="dialog" aria-modal="true" aria-labelledby="vip-modal-title"
+        onclick="if (event.target === this) window.closeVipUnlockModal()"
+        class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div
+            class="glass-panel rounded-2xl w-full max-w-md shadow-2xl border-amber-400/45 overflow-hidden animate-slide-up">
+            <div
+                class="p-4 border-b border-white/10 bg-gradient-to-r from-amber-500/15 via-slate-900/40 to-emerald-500/15 flex items-start justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-1.5 mb-1">
+                        <span
+                            class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/40">5th
+                            Model • VIP Reward</span>
+                        <span id="vip-modal-status-badge"
+                            class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-white/10 text-slate-200">LOCKED</span>
+                    </div>
+                    <h2 id="vip-modal-title" class="text-base sm:text-lg font-extrabold text-white tracking-tight">
+                        Porsche 911 GT3 RS</h2>
+                    <p class="text-xs text-slate-300 mt-0.5">992.1 • Track Special</p>
+                </div>
+                <button type="button" onclick="window.closeVipUnlockModal()" aria-label="Close VIP unlock modal"
+                    class="game-btn px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white shrink-0">✕</button>
+            </div>
+
+            <div class="p-4 space-y-4">
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="rounded-xl bg-white/5 border border-white/10 p-2 text-center">
+                        <div class="font-telemetry text-xs sm:text-sm font-bold text-red-400">3.00s</div>
+                        <div class="text-[10px] text-slate-300">0–100 km/h</div>
+                    </div>
+                    <div class="rounded-xl bg-white/5 border border-white/10 p-2 text-center">
+                        <div class="font-telemetry text-xs sm:text-sm font-bold text-white">312 km/h</div>
+                        <div class="text-[10px] text-slate-300">Top Speed</div>
+                    </div>
+                    <div class="rounded-xl bg-white/5 border border-white/10 p-2 text-center">
+                        <div class="font-telemetry text-xs sm:text-sm font-bold text-amber-300">4.0L F6</div>
+                        <div class="text-[10px] text-slate-300">Weissach Pkg</div>
+                    </div>
+                </div>
+
+                <div class="rounded-xl bg-slate-950/70 border border-white/10 p-3.5 space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span class="text-amber-300">Client Challenge Earnings</span>
+                        <span id="vip-modal-progress-label" class="font-telemetry text-white">$0 / $250,000 (0%)</span>
+                    </div>
+                    <div class="h-2.5 rounded-full bg-white/10 overflow-hidden">
+                        <div id="vip-modal-progress-bar"
+                            class="h-full rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 transition-all duration-300"
+                            style="width:0%"></div>
+                    </div>
+                    <p id="vip-modal-hint" class="text-[11px] text-slate-300 leading-relaxed">
+                        Earn <strong class="text-white">$250,000</strong> in Client Challenge to unlock Porsche 911 GT3
+                        RS as your 5th vehicle model.
+                    </p>
+                </div>
+            </div>
+
+            <div class="p-3.5 border-t border-white/10 bg-slate-950/50 flex items-center justify-between gap-2">
+                <button type="button" onclick="window.closeVipUnlockModal()"
+                    class="game-btn touch-target px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200">
+                    Close
+                </button>
+                <button id="btn-vip-modal-action" type="button" onclick="window.handleVipModalPrimaryAction()"
+                    class="game-btn touch-target flex-1 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-xs font-extrabold text-slate-950 shadow-lg">
+                    ▶ Play Client Challenge
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- TOAST NOTIFICATION CONTAINER -->
     <div id="toast-container"
         class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none max-w-[92vw]"></div>
@@ -880,6 +977,32 @@
                 wheelWidth: 0.32,
                 axleFront: 1.66,
                 axleRear: -1.66
+            },
+            porsche911: {
+                id: 'porsche911',
+                name: 'Porsche 911 GT3 RS',
+                shortName: '911 GT3 RS',
+                type: '992.1',
+                unlockCash: 250000,
+                glbPath: 'models/porsche911.glb',
+                glbPaths: ['models/porsche911.glb', 'models/source/2023_porsche_911_gt3_rs_2.7_carrera_tribute_992.glb'],
+                baseName: '4.0L Flat-6 Naturally Aspirated',
+                basePrice: 241300,
+                base0100: 3.2,
+                baseSpeed: 296,
+                baseRange: 490,
+                plaidName: 'Weissach Track Package',
+                plaidPrice: 33520,
+                plaid0100: 3.0,
+                plaidSpeed: 312,
+                plaidRange: 475,
+                length: 4.57,
+                width: 1.90,
+                height: 1.32,
+                wheelRadius: 0.35,
+                wheelWidth: 0.28,
+                axleFront: 1.24,
+                axleRear: -1.24
             }
         };
 
@@ -998,7 +1121,7 @@
         ];
 
         function getAvailableSuspensions(modelId = config.model) {
-            if (modelId === 'modelS' || modelId === 'model3') {
+            if (modelId === 'modelS' || modelId === 'model3' || modelId === 'porsche911') {
                 return SUSPENSIONS.filter(s => s.id !== 'lifted');
             }
             return SUSPENSIONS;
@@ -1144,6 +1267,9 @@
         let activeGLBSpoilerNodes = [];
         let activeGLBUnsprungNodes = []; // Ground-locked wheels, brakes, calipers & baked floor shadow
         let activeGLBAmbientLight = null;
+        let activeGLBSteeringRig = null; // { nativeType, nativeNodes, yokeSlot, roundSlot, swScale }
+        const donorSteeringCache = { yoke: null, round: null };
+        const donorSteeringPromises = { yoke: null, round: null };
         let activeGLBBaseY = 0;
         let activeGLBCabinInfo = { centerY: 0.95, dashZ: 0.55 };
         let activeCarBounds = { halfW: 1.0, height: 1.44, halfL: 2.49 };
@@ -1157,10 +1283,40 @@
         let capturedExportCanvas = null;
         let capturedFileName = 'tesle-studio.png';
 
-        // Progression State
+        // Progression State (persisted in localStorage so $250,000 Porsche 911 GT3 RS unlock progress saves!)
+        const PROGRESS_STORAGE_KEY = 'tesle_studio_progress_v1';
         let cash = 0;
         let rep = 0;
+        let porscheUnlocked = false;
         let challengeActive = false;
+
+        function isModelUnlocked(modelId) {
+            const m = MODELS[modelId];
+            if (!m || !m.unlockCash) return true;
+            return !!porscheUnlocked;
+        }
+        function canUnlockModel(modelId) {
+            const m = MODELS[modelId];
+            if (!m || !m.unlockCash) return false;
+            return !porscheUnlocked && cash >= m.unlockCash;
+        }
+        function loadGarageProgress() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(PROGRESS_STORAGE_KEY) || '{}');
+                if (typeof raw.cash === 'number' && Number.isFinite(raw.cash) && raw.cash >= 0) cash = Math.floor(raw.cash);
+                if (typeof raw.rep === 'number' && Number.isFinite(raw.rep) && raw.rep >= 0) rep = Math.floor(raw.rep);
+                if (raw.porscheUnlocked === true) porscheUnlocked = true;
+            } catch (e) { }
+            const cashEl = document.getElementById('hud-cash');
+            const repEl = document.getElementById('hud-rep');
+            if (cashEl) cashEl.textContent = cash.toLocaleString('en-US');
+            if (repEl) repEl.textContent = rep;
+        }
+        function saveGarageProgress() {
+            try {
+                localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify({ cash, rep, porscheUnlocked }));
+            } catch (e) { }
+        }
         let currentOrderIdx = 0;
         let orderTimeLeft = 0;
         let orderTimerInterval = null;
@@ -1250,7 +1406,7 @@
             const m = MODELS[cfg.model];
             if (cfg.performance) return m.plaidName;
             if (isLWB(cfg)) return m.lwbName || 'Long Wheelbase AWD';
-            return 'Dual Motor AWD';
+            return m.baseName || 'Dual Motor AWD';
         }
 
         function computeStats(cfg = config) {
@@ -2608,17 +2764,17 @@
                 return 'none';
             }
 
-            // 4. Cabin Windows & Panoramic Glass (Model S/3/Y/Y L/Y Perf/Cybertruck)
-            if (/^boli$|^car_glass|^glass_base$|^glass_roof_panorama$|glasswindowsdark|glasstopfade|glassinteriorfade|glassfadeskybox|glasstintedfadeskybox|glassinteriortintedfade|glass_trunk_interior_fade|glassskyboxfade|glass_interior_fade|glass_interior|glass.*skybox|glasstinted|glass_tinted|glassfade|glass_rough|geodoorl2sub31mtl|geoextwindow0021mtl|model3_2024_rightglass|windshield|windscreen|window_glass|panoram/.test(mName)) {
+            // 4. Cabin Windows & Panoramic Glass (Model S/3/Y/Y L/Y Perf/Cybertruck/Porsche 911 GT3 RS)
+            if (/^boli$|^car_glass|^glass_base$|^glass_roof_panorama$|glasswindowsdark|glasstopfade|glassinteriorfade|glassfadeskybox|glasstintedfadeskybox|glassinteriortintedfade|glass_trunk_interior_fade|glassskyboxfade|glass_interior_fade|glass_interior|glass.*skybox|glasstinted|glass_tinted|glassfade|glass_rough|geodoorl2sub31mtl|geoextwindow0021mtl|model3_2024_rightglass|porsche.*window_material|windshield|windscreen|window_glass|panoram/.test(mName)) {
                 return 'glass';
             }
 
             // 5. Headlights & Taillights
-            if (/headlight_lamp_int|model3_2024_headlights|lamps \(emissive\)|front_white_light|headlight|head_light|drl|front_light|daytime|front_lamp|lamp_front/.test(mName)) return 'headlight';
-            if (/taillight_lamp_int|^ln12mtl$|back_red_light|red_plastic|taillight|tail_light|rear_light|brake_light|stoplight|rear_lamp|lamp_rear/.test(mName)) return 'taillight';
+            if (/headlight_lamp_int|model3_2024_headlights|porsche_headlights|lamps \(emissive\)|front_white_light|headlight|head_light|drl|front_light|daytime|front_lamp|lamp_front/.test(mName)) return 'headlight';
+            if (/taillight_lamp_int|^ln12mtl$|^red_glass$|porsche_taillights|back_red_light|red_plastic|taillight|tail_light|rear_light|brake_light|stoplight|rear_lamp|lamp_rear/.test(mName)) return 'taillight';
 
-            // 6. Brake Calipers (Model S "Car_kq", isolated "Brakes_Caliper" on Model 3, Model S 2020, Model Y L & Model Y Perf)
-            if (/caliper|^car_kq$|brake_cal|brembo/.test(mName)) return 'caliper';
+            // 6. Brake Calipers (Model S "Car_kq", isolated "Brakes_Caliper" on Model 3, Model S 2020, Model Y L, Model Y Perf & Porsche 911 GT3 RS "Calliper")
+            if (/caliper|calliper|^car_kq$|brake_cal|brembo/.test(mName)) return 'caliper';
 
             // 7. Wheel Rims (Model 3 Wishbone_20 / 2024 Georimblurlfsub021Mtl, Model S 2020 Tempest_Sonic_Silver, Model Y L Machina, Model Y Perf Arachnid_V2_21, Cybertruck Premium_Wheel, Model Y Material_111)
             if (/^material_111$|^georimblurlfsub021mtl$|tempest|arachnid|machina|premium_wheel|rim|alloy|spoke|hubcap|aero_cover|uberturbine|wheel_metal|wishbone/.test(mName) && !/steer/.test(mName)) return 'rim';
@@ -2631,8 +2787,8 @@
             // 9. Dashboard & Console Trim (exclude wood_uv0 which is Model Y Performance Carbon Fiber Spoiler!)
             if (/^interior white$|decor white|walnut|dash_trim|console_trim|interior_trim|trim_wood|dash_wood/.test(mName) || (/wood/.test(mName) && !/wood_uv0/.test(mName))) return 'dashTrim';
 
-            // 10. Body Paint (Model S Car_Paint, Model 3 Stealth Grey / 2024 Geohoodsub00021Mtl, Model Y Material_2125765635, Cybertruck Stainless Steel)
-            if (/^material_2125765635$|^geohoodsub00021mtl$|^stainless steel$|car_paint|carpaint|body_color|car_body|exterior_paint|body_main|body_red|body_white|exoskeleton|steel_body|chassis_paint|stealth grey/.test(mName)) {
+            // 10. Body Paint (Model S Car_Paint, Model 3 Stealth Grey / 2024 Geohoodsub00021Mtl, Model Y Material_2125765635, Cybertruck Stainless Steel, Porsche 911 Paint_Material)
+            if (/^material_2125765635$|^geohoodsub00021mtl$|^stainless steel$|porsche.*paint_material|car_paint|carpaint|body_color|car_body|exterior_paint|body_main|body_red|body_white|exoskeleton|steel_body|chassis_paint|stealth grey/.test(mName)) {
                 return 'bodyPaint';
             }
 
@@ -2833,11 +2989,19 @@
                     mat.roughness = 0.24;
                     mat.needsUpdate = true;
                 } else if (entry.role === 'headlight') {
+                    const isPorscheHeadlight = /porsche_headlights/i.test(entry.name || '');
                     if (o.emissiveMap) {
                         mat.color.setHex(config.headlights ? 0x161c26 : 0x141820);
                         mat.emissive.setHex(config.headlights ? 0xffffff : 0x000000);
                         mat.emissiveMap = config.headlights ? o.emissiveMap : null;
                         mat.emissiveIntensity = config.headlights ? 2.6 : 0;
+                    } else if (isPorscheHeadlight && o.map) {
+                        // Preserve Porsche 992 PDLS+ dark projector housing while illuminating the bright LED optics
+                        mat.map = o.map;
+                        mat.color.setHex(config.headlights ? 0xffffff : 0xb8c2d0);
+                        mat.emissive.setHex(config.headlights ? 0xe8f4ff : 0x000000);
+                        mat.emissiveMap = config.headlights ? o.map : null;
+                        mat.emissiveIntensity = config.headlights ? 0.65 : 0;
                     } else {
                         mat.map = config.headlights ? null : o.map;
                         mat.color.setHex(config.headlights ? 0xffffff : 0x3b4454);
@@ -2847,11 +3011,18 @@
                     mat.needsUpdate = true;
                 } else if (entry.role === 'taillight') {
                     const isOuterRubyPlastic = /red_plastic/i.test(entry.name || '');
-                    mat.map = config.headlights ? null : o.map;
+                    const isPorscheTail = /porsche_taillights|^red_glass$/i.test(entry.name || '');
+                    mat.map = (config.headlights && !isPorscheTail) ? null : o.map;
                     if (config.headlights) {
-                        mat.color.setHex(isOuterRubyPlastic ? 0xdc1e2e : 0xff2233);
-                        mat.emissive.setHex(isOuterRubyPlastic ? 0xaa0c18 : 0xff1428);
-                        mat.emissiveIntensity = isOuterRubyPlastic ? 0.75 : 2.4;
+                        if (isPorscheTail) {
+                            mat.color.setHex(0xc80a1c);
+                            mat.emissive.setHex(0xb80616);
+                            mat.emissiveIntensity = 0.95;
+                        } else {
+                            mat.color.setHex(isOuterRubyPlastic ? 0xdc1e2e : 0xff2233);
+                            mat.emissive.setHex(isOuterRubyPlastic ? 0xaa0c18 : 0xff1428);
+                            mat.emissiveIntensity = isOuterRubyPlastic ? 0.75 : 2.4;
+                        }
                     } else {
                         mat.color.setHex(0x4a0e16);
                         mat.emissive.setHex(0x000000);
@@ -2910,6 +3081,61 @@
                 } else {
                     activeGLBAmbientLight.color.set(ambObj.hex);
                     activeGLBAmbientLight.intensity = inCabin ? 2.2 : 1.05;
+                }
+            }
+
+            // Live 3D Steering Wheel Swap (Real GLB Classic Round Sport <-> Real GLB Futuristic Yoke) inside cabin!
+            if (activeGLBSteeringRig) {
+                const wantYoke = config.steering === 'yoke';
+                const useNative = (wantYoke && activeGLBSteeringRig.nativeType === 'yoke') || (!wantYoke && activeGLBSteeringRig.nativeType === 'round');
+                if (useNative) {
+                    activeGLBSteeringRig.nativeNodes.forEach(n => { n.visible = true; });
+                    if (activeGLBSteeringRig.yokeSlot) activeGLBSteeringRig.yokeSlot.visible = false;
+                    if (activeGLBSteeringRig.roundSlot) activeGLBSteeringRig.roundSlot.visible = false;
+                } else {
+                    const targetType = wantYoke ? 'yoke' : 'round';
+                    const targetSlot = wantYoke ? activeGLBSteeringRig.yokeSlot : activeGLBSteeringRig.roundSlot;
+                    const otherSlot = wantYoke ? activeGLBSteeringRig.roundSlot : activeGLBSteeringRig.yokeSlot;
+                    if (otherSlot) otherSlot.visible = false;
+                    if (targetSlot && targetSlot.userData.loadedRealDonor) {
+                        activeGLBSteeringRig.nativeNodes.forEach(n => { n.visible = false; });
+                        targetSlot.visible = true;
+                        // Keep transplanted Yoke white/dark leather matching light/dark cabin upholstery
+                        if (wantYoke && targetSlot.userData.yokeLeatherMats) {
+                            const isLightCabin = (config.interiorColor === 'white' || config.interiorColor === 'cream' || config.interiorColor === 'blush_rose' || config.interiorColor === 'lilac_pearl');
+                            targetSlot.userData.yokeLeatherMats.forEach(lm => {
+                                lm.color.set(isLightCabin ? '#eef2f6' : '#1e222b');
+                                lm.needsUpdate = true;
+                            });
+                        }
+                    } else {
+                        // Load real GLB donor steering wheel (Model S Plaid Yoke or Model 3 Classic Round) on demand
+                        ensureDonorSteeringWheel(targetType).then(donorGroup => {
+                            if (!donorGroup || !activeGLBSteeringRig) return;
+                            const slot = targetType === 'yoke' ? activeGLBSteeringRig.yokeSlot : activeGLBSteeringRig.roundSlot;
+                            if (!slot || slot.userData.loadedRealDonor) return;
+                            while (slot.children.length) slot.remove(slot.children[0]);
+                            const clone = donorGroup.clone(true);
+                            const yokeLeatherMats = [];
+                            clone.traverse(obj => {
+                                if (obj.isMesh && obj.material) {
+                                    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                                    const clonedMats = mats.map(mt => {
+                                        const cm = mt.clone();
+                                        if (targetType === 'yoke' && /m_leather/i.test(cm.name || '')) {
+                                            yokeLeatherMats.push(cm);
+                                        }
+                                        return cm;
+                                    });
+                                    obj.material = Array.isArray(obj.material) ? clonedMats : clonedMats[0];
+                                }
+                            });
+                            slot.add(clone);
+                            slot.userData.loadedRealDonor = true;
+                            slot.userData.yokeLeatherMats = yokeLeatherMats;
+                            applyCustomizationsToGLB();
+                        });
+                    }
                 }
             }
 
@@ -3554,6 +3780,487 @@
             return hubGroups;
         }
 
+        /**
+         * Group Porsche 911 GT3 RS's 2,126 Combined_Wheels_3D_ sub-meshes into 4 true centered wheel hub groups
+         * so all 4 center-lock wheels spin upright on LAUNCH 0–100 and stay ground-locked on air suspension!
+         */
+        function rigPorscheWheels(gltfScene) {
+            let combinedWheels = null;
+            gltfScene.traverse(obj => {
+                if (obj.name && /^combined_wheels_3d_$/i.test(obj.name)) combinedWheels = obj;
+            });
+            if (!combinedWheels || !combinedWheels.parent) return [];
+
+            const wheelMeshes = [];
+            combinedWheels.traverse(c => { if (c.isMesh && c.visible) wheelMeshes.push(c); });
+            if (wheelMeshes.length < 4) return [];
+
+            gltfScene.updateMatrixWorld(true);
+            const buckets = [[], [], [], []];
+            const bucketBoxes = [new THREE.Box3(), new THREE.Box3(), new THREE.Box3(), new THREE.Box3()];
+            const tmpB = new THREE.Box3();
+            const tmpC = new THREE.Vector3();
+            wheelMeshes.forEach(mesh => {
+                tmpB.setFromObject(mesh);
+                tmpB.getCenter(tmpC);
+                const bIdx = (tmpC.z >= 0 ? 0 : 2) + (tmpC.x >= 0 ? 0 : 1);
+                buckets[bIdx].push(mesh);
+                bucketBoxes[bIdx].union(tmpB);
+            });
+            if (buckets.some(b => b.length === 0)) return [];
+
+            const parentNode = combinedWheels.parent;
+            const hubGroups = bucketBoxes.map((bx, idx) => {
+                const worldCtr = bx.getCenter(new THREE.Vector3());
+                const localCtr = parentNode.worldToLocal(worldCtr.clone());
+                const g = new THREE.Group();
+                g.name = `Porsche_WheelHub_${idx}`;
+                g.position.copy(localCtr);
+                parentNode.add(g);
+                return g;
+            });
+            parentNode.updateMatrixWorld(true);
+            buckets.forEach((meshes, idx) => {
+                meshes.forEach(m => hubGroups[idx].attach(m));
+            });
+            return hubGroups;
+        }
+
+        /**
+         * Shared triangle-extractor helper: splits triangles inside a world-space 3D box/ellipsoid
+         * out of a merged interior mesh without disturbing the surrounding dashboard or seats.
+         */
+        function extractSteeringTriangles(mesh, centerWorld, halfX, halfY, halfZ, overrideMaterial = null, useBox = false, keepOriginal = true) {
+            const geom = mesh.geometry;
+            const pos = geom && geom.attributes && geom.attributes.position;
+            if (!pos) return null;
+            mesh.updateWorldMatrix(true, false);
+            const idxAttr = geom.index;
+            const triCount = idxAttr ? Math.floor(idxAttr.count / 3) : Math.floor(pos.count / 3);
+            const wheelTris = [];
+            const keepTris = [];
+            const v0 = new THREE.Vector3(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
+            for (let t = 0; t < triCount; t++) {
+                const i0 = idxAttr ? idxAttr.getX(t * 3) : t * 3;
+                const i1 = idxAttr ? idxAttr.getX(t * 3 + 1) : t * 3 + 1;
+                const i2 = idxAttr ? idxAttr.getX(t * 3 + 2) : t * 3 + 2;
+                v0.fromBufferAttribute(pos, i0).applyMatrix4(mesh.matrixWorld);
+                v1.fromBufferAttribute(pos, i1).applyMatrix4(mesh.matrixWorld);
+                v2.fromBufferAttribute(pos, i2).applyMatrix4(mesh.matrixWorld);
+                const cx = (v0.x + v1.x + v2.x) / 3;
+                const cy = (v0.y + v1.y + v2.y) / 3;
+                const cz = (v0.z + v1.z + v2.z) / 3;
+                const inside = useBox
+                    ? (Math.abs(cx - centerWorld.x) < halfX && Math.abs(cy - centerWorld.y) < halfY && Math.abs(cz - centerWorld.z) < halfZ)
+                    : (Math.hypot(cx - centerWorld.x, cy - centerWorld.y) < halfX && Math.abs(cz - centerWorld.z) < halfZ);
+                if (inside) wheelTris.push(i0, i1, i2);
+                else keepTris.push(i0, i1, i2);
+            }
+            if (wheelTris.length < 12) return null;
+            if (keepTris.length < 12 && keepOriginal) return mesh;
+
+            const makeSubGeom = (tris) => {
+                const attrNames = Object.keys(geom.attributes);
+                const remap = new Map();
+                const oldList = [];
+                const newIdx = [];
+                for (let k = 0; k < tris.length; k++) {
+                    const ov = tris[k];
+                    let nv = remap.get(ov);
+                    if (nv === undefined) {
+                        nv = oldList.length;
+                        remap.set(ov, nv);
+                        oldList.push(ov);
+                    }
+                    newIdx.push(nv);
+                }
+                const sg = new THREE.BufferGeometry();
+                attrNames.forEach(aName => {
+                    const src = geom.attributes[aName];
+                    const itemSize = src.itemSize;
+                    const arr = new Float32Array(oldList.length * itemSize);
+                    for (let vi = 0; vi < oldList.length; vi++) {
+                        const ov = oldList[vi];
+                        for (let c = 0; c < itemSize; c++) arr[vi * itemSize + c] = src.getComponent(ov, c);
+                    }
+                    sg.setAttribute(aName, new THREE.BufferAttribute(arr, itemSize));
+                });
+                sg.setIndex(newIdx);
+                sg.computeBoundingBox();
+                sg.computeBoundingSphere();
+                return sg;
+            };
+
+            const wheelMesh = new THREE.Mesh(makeSubGeom(wheelTris), overrideMaterial || mesh.material);
+            wheelMesh.name = `${mesh.name || 'interior'}_nativeSteeringWheel`;
+            wheelMesh.position.copy(mesh.position);
+            wheelMesh.quaternion.copy(mesh.quaternion);
+            wheelMesh.scale.copy(mesh.scale);
+            wheelMesh.castShadow = mesh.castShadow;
+            wheelMesh.receiveShadow = mesh.receiveShadow;
+            if (keepOriginal) {
+                if (mesh.parent) mesh.parent.add(wheelMesh);
+                mesh.geometry = makeSubGeom(keepTris);
+                geom.dispose();
+            }
+            return wheelMesh;
+        }
+
+        /**
+         * Find and extract the exact real 3D Model S Plaid Yoke from a normalized 2023 Model S.glb scene.
+         */
+        function locateAndExtractModelSPlaidYoke(rootScene, normalizedBox, normSize, mutateScene = true) {
+            const yokeBox = new THREE.Box3();
+            const vTmp = new THREE.Vector3();
+            const allCandidateMeshes = [];
+            // Strictly above driver seat cushion (0.468*H) and below dashboard cowl (0.685*H)
+            const yMin = normalizedBox.min.y + normSize.y * 0.468;
+            const yMax = normalizedBox.min.y + normSize.y * 0.685;
+
+            rootScene.traverse(obj => {
+                if (!obj.isMesh || !obj.visible) return;
+                const nm = ((obj.name || '') + ' ' + ((obj.parent && obj.parent.name) || '')).toLowerCase();
+                if (/body_leather|body_int|body_cloth|body_paint_internal|body_chromeplastic_internal|网格050/.test(nm)) {
+                    const pos = obj.geometry && obj.geometry.attributes && obj.geometry.attributes.position;
+                    if (!pos) return;
+                    obj.updateWorldMatrix(true, false);
+                    let hits = 0;
+                    for (let i = 0; i < pos.count; i++) {
+                        vTmp.fromBufferAttribute(pos, i).applyMatrix4(obj.matrixWorld);
+                        if (vTmp.x > 0.17 && vTmp.x < 0.59 && vTmp.y > yMin && vTmp.y < yMax && vTmp.z > 0.18 && vTmp.z < 0.46) {
+                            yokeBox.expandByPoint(vTmp);
+                            hits++;
+                        }
+                    }
+                    if (hits > 10) allCandidateMeshes.push(obj);
+                }
+            });
+
+            if (yokeBox.isEmpty()) return null;
+            const center = yokeBox.getCenter(new THREE.Vector3());
+            const yokeSz = yokeBox.getSize(new THREE.Vector3());
+            const halfX = Math.max(0.21, yokeSz.x * 0.5 + 0.02);
+            const halfY = Math.max(0.145, yokeSz.y * 0.5 + 0.022);
+            const halfZ = Math.max(0.135, yokeSz.z * 0.5 + 0.02);
+            const extracted = [];
+            allCandidateMeshes.forEach(mesh => {
+                mesh.updateWorldMatrix(true, false);
+                const worldMat = mesh.matrixWorld.clone();
+                const sub = extractSteeringTriangles(mesh, center, halfX, halfY, halfZ, null, true, mutateScene);
+                if (sub) {
+                    sub.userData.sourceWorldMatrix = worldMat;
+                    extracted.push(sub);
+                }
+            });
+            if (!extracted.length) return null;
+            return { center, meshes: extracted };
+        }
+
+        /**
+         * Load and cache the REAL 3D steering wheel mesh from our own GLB library:
+         * - 'yoke'  -> Real 2023 Model S Plaid Yoke extracted from models/source/2023 Model S.glb
+         * - 'round' -> Real Classic Round Sport wheel (Steering_Wheel_Standard) from models/source/Tesla_Model_3_Performance_2024.glb
+         */
+        async function ensureDonorSteeringWheel(type) {
+            if (donorSteeringCache[type]) return donorSteeringCache[type];
+            if (donorSteeringPromises[type]) return donorSteeringPromises[type];
+
+            donorSteeringPromises[type] = (async () => {
+                try {
+                    const isYoke = (type === 'yoke');
+                    const cacheKey = isYoke ? 'modelS_perf' : 'model3_perf';
+                    const paths = isYoke
+                        ? ((MODELS.modelS && MODELS.modelS.plaidGlbPaths) || [])
+                        : ((MODELS.model3 && MODELS.model3.plaidGlbPaths) || []);
+                    const targetLen = isYoke ? MODELS.modelS.length : MODELS.model3.length;
+
+                    let cached = glbCache.get(cacheKey);
+                    if (!cached && window.location.protocol !== 'file:') {
+                        for (const p of paths) {
+                            try {
+                                const resp = await fetch(encodeURI(p), { method: 'GET' });
+                                if (resp.ok && !(resp.headers.get('content-type') || '').toLowerCase().includes('text/html')) {
+                                    const buf = await resp.arrayBuffer();
+                                    cached = { source: 'local', fileName: p.split('/').pop(), buffer: buf };
+                                    glbCache.set(cacheKey, cached);
+                                    break;
+                                }
+                            } catch (e) { }
+                        }
+                    }
+                    if (!cached || !cached.buffer) return null;
+
+                    const donorGltf = await new Promise((resolve, reject) => {
+                        gltfLoader.parse(cached.buffer.slice(0), '', resolve, reject);
+                    });
+                    const donorScene = donorGltf.scene;
+                    donorScene.traverse(obj => {
+                        if (obj.name && /_rhd\b|^rhd$|rhd_spatial|^plate_eu\d*$/i.test(obj.name)) obj.visible = false;
+                    });
+
+                    // Normalize donor scene identically to mountGLBScene (excluding baked floor shadows!) so the steering wheel faces -Z with exact scale & tilt
+                    const wrap = new THREE.Group();
+                    wrap.add(donorScene);
+                    donorScene.updateMatrixWorld(true);
+                    const computeCleanBox = () => {
+                        const b = new THREE.Box3();
+                        donorScene.traverse(obj => {
+                            if (!obj.isMesh || !obj.visible) return;
+                            const mNm = (Array.isArray(obj.material) ? obj.material : [obj.material]).map(mt => (mt && mt.name) || '').join(' ');
+                            if (/shadow/i.test((obj.name || '') + ' ' + mNm)) return;
+                            b.union(new THREE.Box3().setFromObject(obj));
+                        });
+                        return b.isEmpty() ? new THREE.Box3().setFromObject(wrap) : b;
+                    };
+                    let box = computeCleanBox();
+                    const sz = box.getSize(new THREE.Vector3());
+                    let baseRotY = (sz.x > sz.z * 1.12) ? (Math.PI / 2) : 0;
+                    wrap.rotation.y = baseRotY;
+                    wrap.updateMatrixWorld(true);
+
+                    let fSum = 0, fCnt = 0, rSum = 0, rCnt = 0;
+                    const tb = new THREE.Box3(), tc = new THREE.Vector3();
+                    donorScene.traverse(obj => {
+                        if (!obj.isMesh || !obj.visible) return;
+                        const nm = ((obj.name || '') + ' ' + (Array.isArray(obj.material) ? obj.material : [obj.material]).map(mt => (mt && mt.name) || '').join(' ')).toLowerCase();
+                        if (/frunk|frontfender|frontgrille|headlight|front_white_light/.test(nm) && !/rear|trunk/.test(nm)) {
+                            tb.setFromObject(obj); tb.getCenter(tc); fSum += tc.z; fCnt++;
+                        } else if (/trunk|spoiler|rearbumper|taillight|brake_lights/.test(nm)) {
+                            tb.setFromObject(obj); tb.getCenter(tc); rSum += tc.z; rCnt++;
+                        }
+                    });
+                    if (fCnt > 0 && rCnt > 0 && (fSum / fCnt) < (rSum / rCnt)) {
+                        wrap.rotation.y += Math.PI;
+                        wrap.updateMatrixWorld(true);
+                    }
+
+                    box = computeCleanBox();
+                    box.getSize(sz);
+                    const sf = targetLen / Math.max(sz.x, sz.z, 0.001);
+                    wrap.scale.setScalar(sf);
+                    wrap.updateMatrixWorld(true);
+                    box = computeCleanBox();
+                    const ctr = box.getCenter(new THREE.Vector3());
+                    wrap.position.set(-ctr.x, -box.min.y + 0.08, -ctr.z);
+                    wrap.updateMatrixWorld(true);
+
+                    const normBox = computeCleanBox();
+                    const normSz = normBox.getSize(new THREE.Vector3());
+
+                    const wheelHolder = new THREE.Group();
+                    wheelHolder.name = isYoke ? 'donor-real-yoke' : 'donor-real-round';
+
+                    if (isYoke) {
+                        const res = locateAndExtractModelSPlaidYoke(donorScene, normBox, normSz, false);
+                        if (!res) { disposeObject3D(wrap); return null; }
+                        res.meshes.forEach(mesh => {
+                            // Bake exact scene-attached normalized world matrix (including wrap.scale & rotation!) centered at (0, 0, 0)
+                            const bakeMat = mesh.userData.sourceWorldMatrix || mesh.matrixWorld;
+                            const bakedGeom = mesh.geometry.clone();
+                            bakedGeom.applyMatrix4(bakeMat);
+                            bakedGeom.translate(-res.center.x, -res.center.y, -res.center.z);
+                            bakedGeom.computeBoundingBox();
+                            bakedGeom.computeBoundingSphere();
+
+                            const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+                            const cleanMats = mats.map(src => {
+                                const cm = src.clone();
+                                if (/m_leather/i.test(cm.name || '')) {
+                                    cm.color.setHex(0xeef2f6);
+                                    cm.map = null;
+                                    cm.roughness = 0.48;
+                                    cm.metalness = 0.06;
+                                }
+                                return cm;
+                            });
+                            const bakedMesh = new THREE.Mesh(bakedGeom, Array.isArray(mesh.material) ? cleanMats : cleanMats[0]);
+                            bakedMesh.castShadow = false;
+                            bakedMesh.receiveShadow = true;
+                            wheelHolder.add(bakedMesh);
+                        });
+                    } else {
+                        // Grab standalone Steering_Wheel_Standard from Tesla_Model_3_Performance_2024.glb
+                        let swNode = null;
+                        donorScene.traverse(obj => {
+                            if (obj.visible && obj.name && /^steering_wheel_standard$/i.test(obj.name)) swNode = obj;
+                        });
+                        if (!swNode) { disposeObject3D(wrap); return null; }
+                        const swBox = new THREE.Box3().setFromObject(swNode);
+                        const swCtr = swBox.getCenter(new THREE.Vector3());
+                        swNode.traverse(obj => {
+                            if (!obj.isMesh || !obj.visible) return;
+                            obj.updateMatrixWorld(true);
+                            const bakedGeom = obj.geometry.clone();
+                            bakedGeom.applyMatrix4(obj.matrixWorld);
+                            bakedGeom.translate(-swCtr.x, -swCtr.y, -swCtr.z);
+                            bakedGeom.computeBoundingBox();
+                            bakedGeom.computeBoundingSphere();
+
+                            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                            const cleanMats = mats.map(src => {
+                                const cm = src.clone();
+                                fixGodotExportedMaterial(cm, cm.name || '');
+                                // Ensure rich dark leather & crisp brushed metallic spokes
+                                if (/^leather$|^plastic_black$/i.test(cm.name || '')) {
+                                    cm.color.setHex(0x1f242d);
+                                    cm.roughness = 0.46;
+                                    cm.metalness = 0.10;
+                                }
+                                return cm;
+                            });
+                            const bakedMesh = new THREE.Mesh(bakedGeom, Array.isArray(obj.material) ? cleanMats : cleanMats[0]);
+                            bakedMesh.castShadow = false;
+                            bakedMesh.receiveShadow = true;
+                            wheelHolder.add(bakedMesh);
+                        });
+                    }
+
+                    disposeObject3D(wrap);
+                    donorSteeringCache[type] = wheelHolder;
+                    return wheelHolder;
+                } catch (err) {
+                    console.warn('Donor steering wheel load skipped:', type, err);
+                    return null;
+                } finally {
+                    donorSteeringPromises[type] = null;
+                }
+            })();
+
+            return donorSteeringPromises[type];
+        }
+
+        /**
+         * Isolate each GLB's native steering wheel (whether standalone or merged into LHD/Interior)
+         * and mount empty slots at its exact 3D hub so Real Model S Plaid Yoke & Real Model 3/Y Classic Round Sport
+         * wheels swap seamlessly on every vehicle!
+         */
+        function rigGLBSteeringWheel(gltfScene, donorInteriorGroup, bodyHolder, modelId, fileName, normalizedBox, normSize) {
+            const roots = donorInteriorGroup ? [gltfScene, donorInteriorGroup] : [gltfScene];
+            const nativeNodes = [];
+            let swCenter = null;
+            let swScale = 1.0;
+            let nativeType = (/2023\s*model\s*s/i.test(fileName) || modelId === 'cybertruck') ? 'yoke' : 'round';
+
+            // 1. Standalone native steering wheel node (Model 3 Performance, Cybertruck)
+            roots.forEach(root => root.traverse(obj => {
+                if (!obj.visible || !obj.name) return;
+                if (/^steering_wheel_standard\d*$/i.test(obj.name) && !/_rhd/i.test(obj.name)) {
+                    const wb = new THREE.Box3().setFromObject(obj);
+                    if (!wb.isEmpty()) {
+                        swCenter = wb.getCenter(new THREE.Vector3());
+                        const ws = wb.getSize(new THREE.Vector3());
+                        swScale = Math.max(0.88, Math.min(1.18, Math.max(ws.x, ws.y) / 0.36));
+                        nativeNodes.push(obj);
+                    }
+                }
+            }));
+
+            // 2. Models with exact LHD SteeringWheelMarker (Model Y L, Model Y Perf, Model Y AWD donor, Model S 2020)
+            if (!swCenter) {
+                let lhdMarker = null;
+                const tmpP = new THREE.Vector3();
+                roots.forEach(root => root.traverse(obj => {
+                    if (!obj.name || !/^steeringwheelmarker\d*$/i.test(obj.name)) return;
+                    let p = obj;
+                    while (p) { if (!p.visible) return; p = p.parent; }
+                    obj.getWorldPosition(tmpP);
+                    if (tmpP.x > 0.15 && !lhdMarker) {
+                        lhdMarker = tmpP.clone();
+                    }
+                }));
+
+                if (lhdMarker) {
+                    swCenter = lhdMarker;
+                    // Dedicated sleek charcoal sport-leather material so Model Y L / Perf round wheel never turns green/walnut!
+                    const cleanSportLeather = new THREE.MeshStandardMaterial({
+                        color: 0x1e222b,
+                        roughness: 0.46,
+                        metalness: 0.10
+                    });
+                    const candidates = [];
+                    roots.forEach(root => root.traverse(obj => {
+                        if (!obj.isMesh || !obj.visible) return;
+                        const nm = ((obj.name || '') + ' ' + ((obj.parent && obj.parent.name) || '')).toLowerCase();
+                        const matNm = (Array.isArray(obj.material) ? obj.material : [obj.material]).map(mt => (mt && mt.name) || '').join(' ').toLowerCase();
+                        if (/^lhd|^interior/.test(nm) && /interior white/.test(matNm)) {
+                            candidates.push(obj);
+                        }
+                    }));
+                    const isModelYSeries = (modelId === 'modelY');
+                    candidates.forEach(mesh => {
+                        const extracted = extractSteeringTriangles(mesh, swCenter, 0.215, 0.215, 0.165, isModelYSeries ? cleanSportLeather : null, false, true);
+                        if (extracted) nativeNodes.push(extracted);
+                    });
+                }
+            }
+
+            // 3. Merged interiors without SteeringWheelMarker (2023 Model S Plaid Yoke & 2024 Model 3 Highland)
+            if (!swCenter) {
+                if (/2023\s*model\s*s/i.test(fileName)) {
+                    const res = locateAndExtractModelSPlaidYoke(gltfScene, normalizedBox, normSize, true);
+                    if (res) {
+                        swCenter = res.center;
+                        nativeNodes.push(...res.meshes);
+                    }
+                } else if (/2024_tesla_model_3/i.test(fileName)) {
+                    let screenCenter = null;
+                    let trimMesh = null;
+                    gltfScene.traverse(obj => {
+                        if (!obj.isMesh || !obj.visible) return;
+                        const matNm = (Array.isArray(obj.material) ? obj.material : [obj.material]).map(mt => (mt && mt.name) || '').join(' ');
+                        if (/^geocockpithrsub000921mtl$/i.test(matNm.trim())) {
+                            screenCenter = new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3());
+                        } else if (/^georimblurlfsub01mtl$/i.test(matNm.trim()) && obj.geometry && obj.geometry.attributes.position.count > 40000) {
+                            trimMesh = obj;
+                        }
+                    });
+                    if (screenCenter && trimMesh) {
+                        const guess = new THREE.Vector3(screenCenter.x + 0.38, screenCenter.y + 0.01, screenCenter.z - 0.14);
+                        const wheelBox = new THREE.Box3();
+                        const pos = trimMesh.geometry.attributes.position;
+                        const vTmp = new THREE.Vector3();
+                        trimMesh.updateWorldMatrix(true, false);
+                        for (let i = 0; i < pos.count; i++) {
+                            vTmp.fromBufferAttribute(pos, i).applyMatrix4(trimMesh.matrixWorld);
+                            if (Math.hypot(vTmp.x - guess.x, vTmp.y - guess.y) < 0.22 && Math.abs(vTmp.z - guess.z) < 0.16) {
+                                wheelBox.expandByPoint(vTmp);
+                            }
+                        }
+                        if (!wheelBox.isEmpty()) {
+                            swCenter = wheelBox.getCenter(new THREE.Vector3());
+                            const extracted = extractSteeringTriangles(trimMesh, swCenter, 0.215, 0.215, 0.155, null, false, true);
+                            if (extracted) nativeNodes.push(extracted);
+                        }
+                    }
+                }
+            }
+
+            if (!swCenter) return null;
+
+            const localPos = new THREE.Vector3(swCenter.x, swCenter.y - activeGLBBaseY, swCenter.z);
+            const yokeSlot = new THREE.Group();
+            yokeSlot.name = 'real-yoke-steering-slot';
+            yokeSlot.position.copy(localPos);
+            yokeSlot.scale.setScalar(swScale);
+            yokeSlot.visible = false;
+            bodyHolder.add(yokeSlot);
+
+            const roundSlot = new THREE.Group();
+            roundSlot.name = 'real-round-steering-slot';
+            roundSlot.position.copy(localPos);
+            roundSlot.scale.setScalar(swScale);
+            roundSlot.visible = false;
+            bodyHolder.add(roundSlot);
+
+            return {
+                nativeType,
+                nativeNodes,
+                yokeSlot,
+                roundSlot,
+                swScale
+            };
+        }
+
         function getActiveAssetKey(cfg = config) {
             const m = MODELS[cfg.model];
             if (isLWB(cfg)) return cfg.model + '_lwb';
@@ -3579,6 +4286,7 @@
             activeGLBMaterials = [];
             activeGLBSpoilerNodes = [];
             activeGLBUnsprungNodes = [];
+            activeGLBSteeringRig = null;
             underglowGroup = null;
             underglowBodyBarsGroup = null;
             exteriorLightsGroup = null;
@@ -3785,6 +4493,38 @@
                         gltfScene.userData._caliperClone = cClone;
                     }
                     obj.material = gltfScene.userData._caliperClone;
+                } else if (!Array.isArray(obj.material) && /^porsche_911gt3rs.*lighta_material$/i.test(obj.material.name || '')) {
+                    // Porsche 911 GT3 RS LightA combines front 4-point LED headlights (+Z) and rear taillights (-Z)
+                    const geom = obj.geometry;
+                    const posAttr = geom && geom.attributes && geom.attributes.position;
+                    if (posAttr) {
+                        obj.updateWorldMatrix(true, false);
+                        const idxAttr = geom.index;
+                        const triCount = idxAttr ? Math.floor(idxAttr.count / 3) : Math.floor(posAttr.count / 3);
+                        const fIdx = [], rIdx = [];
+                        const vTmp = new THREE.Vector3();
+                        for (let t = 0; t < triCount; t++) {
+                            const i0 = idxAttr ? idxAttr.getX(t * 3) : t * 3;
+                            const i1 = idxAttr ? idxAttr.getX(t * 3 + 1) : t * 3 + 1;
+                            const i2 = idxAttr ? idxAttr.getX(t * 3 + 2) : t * 3 + 2;
+                            vTmp.set(
+                                (posAttr.getX(i0) + posAttr.getX(i1) + posAttr.getX(i2)) / 3,
+                                (posAttr.getY(i0) + posAttr.getY(i1) + posAttr.getY(i2)) / 3,
+                                (posAttr.getZ(i0) + posAttr.getZ(i1) + posAttr.getZ(i2)) / 3
+                            ).applyMatrix4(obj.matrixWorld);
+                            if (vTmp.z >= 0) fIdx.push(i0, i1, i2);
+                            else rIdx.push(i0, i1, i2);
+                        }
+                        if (fIdx.length && rIdx.length) {
+                            const pHead = obj.material.clone(); pHead.name = 'Porsche_Headlights';
+                            const pTail = obj.material.clone(); pTail.name = 'Porsche_Taillights';
+                            geom.setIndex(fIdx.concat(rIdx));
+                            geom.clearGroups();
+                            geom.addGroup(0, fIdx.length, 0);
+                            geom.addGroup(fIdx.length, rIdx.length, 1);
+                            obj.material = [pHead, pTail];
+                        }
+                    }
                 } else if (!Array.isArray(obj.material) && /^geocockpithrsub000921mtl$/i.test(obj.material.name || '')) {
                     // 2024 Model 3 front 15.4" touchscreen has inverted V coordinates relative to screenTex (flipY=false)
                     const uvAttr = obj.geometry && obj.geometry.attributes && obj.geometry.attributes.uv;
@@ -3889,12 +4629,12 @@
                 // Keep embedded baked floor shadows and transparent glass lenses out of the shadow map pass
                 const matNmJoin = (Array.isArray(obj.material) ? obj.material : [obj.material])
                     .map(mt => (mt && mt.name) ? mt.name : '').join(' ');
-                const skipShadow = /shadow|glass_headlight|lamp_glass|glass_lights|logo_glass|model3_2024_lamplens_clear/i.test((obj.name || '') + ' ' + matNmJoin);
+                const skipShadow = /shadow|glass_headlight|lamp_glass|glass_lights|logo_glass|model3_2024_lamplens_clear|red_glass|window_material/i.test((obj.name || '') + ' ' + matNmJoin);
                 obj.castShadow = !skipShadow;
                 obj.receiveShadow = true;
 
                 // Replace factory / third-party license plates with crisp planar-mapped TESLE STUDIO plate
-                if (/body_plate|trunk_body_plate|^plate_us\d*$/i.test(obj.name)) {
+                if (/body_plate|trunk_body_plate|^plate_us\d*$|manufacturerplate/i.test(obj.name)) {
                     const isFront = applyPlanarPlateUVs(obj);
                     if (isFront) hasFrontPlate = true;
                     else hasRearPlate = true;
@@ -3917,8 +4657,8 @@
                     if (!matMap.has(srcMat)) {
                         const mName = srcMat.name || ('Material ' + (matCounter + 1));
                         const lowName = mName.toLowerCase();
-                        // Keep matte/rubber/plastic/disc meshes on lightweight MeshStandardMaterial (huge iPad Safari GPU win!)
-                        const isMatteUtility = /rubber|tire|tyre|georimblurlfsub01mtl|iron_clean|black\.00|black222|black_base|^black$|04_-_default|brake|rotor|disc|underbody|plastic_exterior|tpo|shadow/i.test(lowName);
+                        // Keep matte/rubber/plastic/disc/Porsche-wheel meshes on lightweight MeshStandardMaterial (huge iPad Safari GPU win!)
+                        const isMatteUtility = /rubber|tire|tyre|georimblurlfsub01mtl|3dwheel1g_material|base_material|grille\d+a_material|iron_clean|black\.00|black222|black_base|^black$|04_-_default|brake|rotor|disc|underbody|plastic_exterior|tpo|shadow/i.test(lowName);
                         let mat;
                         if (isMatteUtility && (srcMat.isMeshPhysicalMaterial || srcMat.isMeshStandardMaterial)) {
                             mat = new THREE.MeshStandardMaterial();
@@ -4042,12 +4782,14 @@
             } : null;
 
             activeGLBMaterials.forEach(entry => {
+                if (entry.role !== 'bodyPaint' && entry.meshes.length > 80) return;
                 entry.meshes.forEach(mesh => computeCarSpaceWrapUVs(mesh, normalizedBox, sideBounds));
             });
 
-            // 5. Detect & rig rotating wheel hubs (Model S Roll_*_Group, Model 3/CT Wheel_LF/RF/LR/RR, Model Y & 2024 Model 3 4-hub split)
+            // 5. Detect & rig rotating wheel hubs (Model S Roll_*_Group, Model 3/CT Wheel_LF/RF/LR/RR, Model Y / 2024 Model 3 / Porsche 4-hub split)
             const modelYHubs = rigModelYWheels(gltfScene, normalizedBox, normSize);
-            const riggedHubs = modelYHubs.length === 4 ? modelYHubs : rigModel3Wheels(gltfScene);
+            const porscheHubs = modelYHubs.length === 4 ? [] : rigPorscheWheels(gltfScene);
+            const riggedHubs = modelYHubs.length === 4 ? modelYHubs : (porscheHubs.length === 4 ? porscheHubs : rigModel3Wheels(gltfScene));
             if (riggedHubs.length === 4) {
                 wheelGroups.push(...riggedHubs);
             } else {
@@ -4108,6 +4850,11 @@
             };
             if (riggedHubs.length === 4) {
                 riggedHubs.forEach(h => unsprungSet.add(h));
+                if (porscheHubs.length === 4) {
+                    gltfScene.traverse(obj => {
+                        if (obj.visible && obj.name && /^calliper1_a_a/i.test(obj.name)) unsprungSet.add(obj);
+                    });
+                }
                 // Also ground-lock Model Y stationary brake rotors & calipers
                 if (modelYHubs.length === 4) {
                     const brakeMatRe = /^(iron_clean_distorted|black222)$/i;
@@ -4158,6 +4905,9 @@
             activeGLBAmbientLight.position.set(0, activeGLBCabinInfo.centerY, activeGLBCabinInfo.dashZ * 0.5);
             bodyHolder.add(activeGLBAmbientLight);
 
+            // 6a. Rig live 3D steering wheel swap (Classic Round Sport <-> Futuristic Yoke) inside cabin
+            activeGLBSteeringRig = rigGLBSteeringWheel(gltfScene, donorInteriorGroup, bodyHolder, modelId, fileName, normalizedBox, normSize);
+
             // 6b. Compute exact 3D lamp anchor positions from actual headlight/taillight meshes
             const frontLampBox = new THREE.Box3();
             const rearLampBox = new THREE.Box3();
@@ -4167,11 +4917,11 @@
                 if (!obj.isMesh || !obj.visible) return;
                 const objNm = (obj.name || '').toLowerCase();
                 const matNm = (Array.isArray(obj.material) ? obj.material : [obj.material]).map(mt => (mt && mt.name) || '').join(' ').toLowerCase();
-                if (/^(lamp_int|headlights2?|headlights_on|drl2?)$/.test(objNm) || /front_white_light|headlight_lamp_int|model3_2024_headlights/.test(matNm)) {
+                if (/^(lamp_int|headlights2?|headlights_on|drl2?)$/.test(objNm) || /front_white_light|headlight_lamp_int|model3_2024_headlights|porsche_headlights/.test(matNm)) {
                     tmpLBox.setFromObject(obj);
                     tmpLBox.getCenter(tmpLCenter);
                     if (tmpLCenter.z > 0) frontLampBox.union(tmpLBox);
-                } else if (/^(trunk_lamp_int|brakelight_trunk|headlights_trunk|brake_lights_(left|right|center|trunk|on)2?|parking_lights_on)$/.test(objNm) || /back_red_light|taillight_lamp_int|\bln12mtl\b/.test(matNm)) {
+                } else if (/^(trunk_lamp_int|brakelight_trunk|headlights_trunk|brake_lights_(left|right|center|trunk|on)2?|parking_lights_on)$/.test(objNm) || /back_red_light|taillight_lamp_int|\bln12mtl\b|porsche_taillights|\bred_glass\b/.test(matNm)) {
                     tmpLBox.setFromObject(obj);
                     tmpLBox.getCenter(tmpLCenter);
                     if (tmpLCenter.z < 0) rearLampBox.union(tmpLBox);
@@ -4211,7 +4961,7 @@
             const plateFaceMat = new THREE.MeshStandardMaterial({ map: teslePlateTex, roughness: 0.28, metalness: 0.18 });
             const plateBoxMats = [plateFrameMat, plateFrameMat, plateFrameMat, plateFrameMat, plateFaceMat, plateFaceMat];
 
-            if (!hasFrontPlate) {
+            if (!hasFrontPlate && modelId !== 'porsche911') {
                 // Sample exact center front bumper surface Z at plate height so the front plate sits cleanly flush
                 const targetPlateY = normalizedBox.min.y + normSize.y * 0.26;
                 const yBandMin = targetPlateY - 0.08;
@@ -5560,7 +6310,7 @@
             if (!MODELS[config.model].lwbGlbPaths) {
                 config.longWheelbase = false;
             }
-            if ((config.model === 'modelS' || config.model === 'model3') && config.suspension === 'lifted') {
+            if ((config.model === 'modelS' || config.model === 'model3' || config.model === 'porsche911') && config.suspension === 'lifted') {
                 config.suspension = 'standard';
             }
             const assetChanged = getActiveAssetKey(config) !== prevAssetKey;
@@ -5585,18 +6335,108 @@
             container.setAttribute('aria-labelledby', 'tab-' + activeTab);
 
             if (activeTab === 'model') {
+                const standardModels = Object.values(MODELS).filter(mod => !mod.unlockCash);
+                const vipModels = Object.values(MODELS).filter(mod => !!mod.unlockCash);
+                const totalModels = standardModels.length + vipModels.length;
                 container.innerHTML = `
                     <div>
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Select Tesle Vehicle</h2>
-                        <div class="grid grid-cols-2 gap-2.5">
-                            ${Object.values(MODELS).map(mod => `
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Select Vehicle (${totalModels} Models)</h2>
+                            <button type="button" onclick="window.openVipUnlockModal()"
+                                class="text-[10px] font-bold text-amber-300 hover:text-amber-200 underline underline-offset-2">
+                                ${porscheUnlocked ? '🏆 5th Model Unlocked' : (canUnlockModel('porsche911') ? '🔓 Unlock 5th Model!' : '🔒 5th Model Info')}
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            ${standardModels.map(mod => `
                                 <button type="button" onclick="window.selectModel('${mod.id}')" aria-pressed="${config.model === mod.id}"
-                                    class="game-btn touch-target text-left p-3 rounded-2xl border transition ${config.model === mod.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
-                                    <div class="font-bold text-sm">${mod.shortName}</div>
-                                    <div class="text-[11px] text-slate-300 mt-0.5">${mod.type}</div>
-                                    <div class="text-xs font-telemetry text-sky-400 mt-1.5">${formatMoney(mod.basePrice)}</div>
+                                    class="game-btn touch-target text-left p-2.5 rounded-2xl border transition ${config.model === mod.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                    <div class="font-bold text-sm leading-tight">${mod.shortName}</div>
+                                    <div class="text-[10px] text-slate-300 mt-0.5 truncate">${mod.type}</div>
+                                    <div class="text-xs font-telemetry text-sky-400 mt-1">${formatMoney(mod.basePrice)}</div>
                                 </button>
                             `).join('')}
+                            ${vipModels.map(mod => {
+                                const unlocked = isModelUnlocked(mod.id);
+                                const readyToUnlock = canUnlockModel(mod.id);
+                                const pct = Math.min(100, Math.round((cash / mod.unlockCash) * 100));
+                                const selected = config.model === mod.id;
+                                return `
+                                <button type="button" onclick="window.selectModel('${mod.id}')" aria-pressed="${selected}"
+                                    class="game-btn touch-target col-span-2 text-left p-2.5 sm:p-3 rounded-2xl border transition ${unlocked
+                                        ? (selected ? 'bg-amber-500/20 border-amber-400 text-white shadow-lg shadow-amber-500/10' : 'bg-amber-500/10 border-amber-400/40 text-slate-100 hover:bg-amber-500/15')
+                                        : (readyToUnlock
+                                            ? 'bg-gradient-to-r from-amber-500/20 to-emerald-500/20 border-emerald-400 text-white shadow-lg shadow-emerald-500/20'
+                                            : 'bg-slate-900/85 border-amber-500/40 text-slate-200 hover:border-amber-400/75')}">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <div class="font-bold text-sm flex items-center gap-1.5 flex-wrap">
+                                                <span class="px-1.5 py-0.5 rounded bg-white/10 text-[9px] font-telemetry text-slate-200">#5</span>
+                                                <span>${unlocked ? '🏆' : (readyToUnlock ? '🔓' : '🔒')} ${mod.name}</span>
+                                                <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${unlocked ? 'bg-emerald-500 text-slate-950' : (readyToUnlock ? 'bg-emerald-400 text-slate-950 animate-pulse' : 'bg-amber-500/25 text-amber-300 border border-amber-400/40')}">${unlocked ? 'UNLOCKED' : (readyToUnlock ? 'READY TO UNLOCK' : 'VIP REWARD')}</span>
+                                            </div>
+                                            <div class="text-[11px] text-slate-300 mt-0.5">${mod.type}</div>
+                                        </div>
+                                        <div class="text-right shrink-0">
+                                            <div class="text-xs font-telemetry ${unlocked ? 'text-amber-300' : (readyToUnlock ? 'text-emerald-300' : 'text-amber-400')}">${unlocked ? formatMoney(mod.basePrice) : formatMoney(mod.unlockCash)}</div>
+                                            <div class="text-[10px] text-slate-300">${unlocked ? 'Ready to customize' : (readyToUnlock ? 'Click to unlock!' : 'Challenge Goal')}</div>
+                                        </div>
+                                    </div>
+                                    ${!unlocked ? `
+                                        <div class="mt-2">
+                                            <div class="flex items-center justify-between text-[10px] font-semibold mb-1">
+                                                <span class="${readyToUnlock ? 'text-emerald-300 font-bold' : 'text-amber-300'}">${readyToUnlock ? '🎉 $250,000 reached! Tap to unlock 5th model' : 'Earn ' + formatMoney(mod.unlockCash) + ' in Client Challenge'}</span>
+                                                <span class="font-telemetry text-slate-200">${formatMoney(Math.min(cash, mod.unlockCash))} / ${formatMoney(mod.unlockCash)} (${pct}%)</span>
+                                            </div>
+                                            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                                <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300" style="width:${pct}%"></div>
+                                            </div>
+                                            <div class="mt-2 px-2.5 py-1.5 rounded-xl text-center text-[11px] font-extrabold ${readyToUnlock ? 'bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 shadow' : 'bg-amber-500/15 border border-amber-400/35 text-amber-200'}">
+                                                ${readyToUnlock ? '🔓 UNLOCK PORSCHE 911 GT3 RS NOW' : '🔒 Tap to View Progress & Start Client Challenge →'}
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Powertrain${m.lwbGlbPaths ? ' & Edition' : ''}</h2>
+                        <div class="space-y-2">
+                            <button type="button" onclick="window.updateConfig({ performance: false, longWheelbase: false })" aria-pressed="${!config.performance && !isLWB()}"
+                                class="game-btn touch-target w-full flex items-center justify-between p-3 rounded-2xl border transition ${(!config.performance && !isLWB()) ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                <div class="text-left">
+                                    <div class="text-xs font-bold">${m.baseName || 'Dual Motor All-Wheel Drive'}</div>
+                                    <div class="text-[11px] text-slate-300">${m.base0100}s 0–100 • ${m.baseRange} km range</div>
+                                </div>
+                                <span class="text-xs font-semibold text-emerald-400">Included</span>
+                            </button>
+                            ${m.lwbGlbPaths ? `
+                            <button type="button" onclick="window.updateConfig({ performance: false, longWheelbase: true })" aria-pressed="${isLWB()}"
+                                class="game-btn touch-target w-full flex items-center justify-between p-3 rounded-2xl border transition ${isLWB() ? 'bg-violet-500/15 border-violet-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                <div class="text-left">
+                                    <div class="text-xs font-bold flex items-center gap-1.5">
+                                        <span>${m.lwbName}</span>
+                                        <span class="px-1.5 py-0.5 rounded text-[9px] bg-violet-500 text-white font-extrabold">${m.lwbBadge || 'LWB'}</span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-300">${m.lwb0100}s 0–100 • ${m.lwbRange} km range</div>
+                                </div>
+                                <span class="text-xs font-telemetry text-violet-300">+${formatMoney(m.lwbPrice)}</span>
+                            </button>
+                            ` : ''}
+                            <button type="button" onclick="window.updateConfig({ performance: true, longWheelbase: false })" aria-pressed="${config.performance}"
+                                class="game-btn touch-target w-full flex items-center justify-between p-3 rounded-2xl border transition ${config.performance ? 'bg-red-500/15 border-red-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                <div class="text-left">
+                                    <div class="text-xs font-bold flex items-center gap-1.5">
+                                        <span>${m.plaidName}</span>
+                                        <span class="px-1.5 py-0.5 rounded text-[9px] bg-red-500 text-white font-extrabold">FASTEST</span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-300">${m.plaid0100}s 0–100 • ${m.plaidSpeed} km/h top</div>
+                                </div>
+                                <span class="text-xs font-telemetry text-red-400">+${formatMoney(m.plaidPrice)}</span>
+                            </button>
                         </div>
                     </div>
 
@@ -5626,44 +6466,6 @@
                                 <button type="button" onclick="window.clearCustomGLB()" title="Remove custom GLB"
                                     class="game-btn px-2.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/35 text-red-200 text-xs font-bold">✕</button>
                             ` : ''}
-                        </div>
-                    </div>
-
-                    <div>
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Powertrain${m.lwbGlbPaths ? ' & Edition' : ''}</h2>
-                        <div class="space-y-2">
-                            <button type="button" onclick="window.updateConfig({ performance: false, longWheelbase: false })" aria-pressed="${!config.performance && !isLWB()}"
-                                class="game-btn touch-target w-full flex items-center justify-between p-3 rounded-2xl border transition ${(!config.performance && !isLWB()) ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
-                                <div class="text-left">
-                                    <div class="text-xs font-bold">Dual Motor All-Wheel Drive</div>
-                                    <div class="text-[11px] text-slate-300">${m.base0100}s 0–100 • ${m.baseRange} km range</div>
-                                </div>
-                                <span class="text-xs font-semibold text-emerald-400">Included</span>
-                            </button>
-                            ${m.lwbGlbPaths ? `
-                            <button type="button" onclick="window.updateConfig({ performance: false, longWheelbase: true })" aria-pressed="${isLWB()}"
-                                class="game-btn touch-target w-full flex items-center justify-between p-3 rounded-2xl border transition ${isLWB() ? 'bg-violet-500/15 border-violet-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
-                                <div class="text-left">
-                                    <div class="text-xs font-bold flex items-center gap-1.5">
-                                        <span>${m.lwbName}</span>
-                                        <span class="px-1.5 py-0.5 rounded text-[9px] bg-violet-500 text-white font-extrabold">${m.lwbBadge || 'LWB'}</span>
-                                    </div>
-                                    <div class="text-[11px] text-slate-300">${m.lwb0100}s 0–100 • ${m.lwbRange} km range</div>
-                                </div>
-                                <span class="text-xs font-telemetry text-violet-300">+${formatMoney(m.lwbPrice)}</span>
-                            </button>
-                            ` : ''}
-                            <button type="button" onclick="window.updateConfig({ performance: true, longWheelbase: false })" aria-pressed="${config.performance}"
-                                class="game-btn touch-target w-full flex items-center justify-between p-3 rounded-2xl border transition ${config.performance ? 'bg-red-500/15 border-red-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
-                                <div class="text-left">
-                                    <div class="text-xs font-bold flex items-center gap-1.5">
-                                        <span>${m.plaidName}</span>
-                                        <span class="px-1.5 py-0.5 rounded text-[9px] bg-red-500 text-white font-extrabold">FASTEST</span>
-                                    </div>
-                                    <div class="text-[11px] text-slate-300">${m.plaid0100}s 0–100 • ${m.plaidSpeed} km/h top</div>
-                                </div>
-                                <span class="text-xs font-telemetry text-red-400">+${formatMoney(m.plaidPrice)}</span>
-                            </button>
                         </div>
                     </div>
                 `;
@@ -5971,11 +6773,166 @@
         }
 
         // Exposed Global Callbacks for Inline HTML Handlers
+        function updateVipUnlockUI() {
+            const m = MODELS.porsche911;
+            const goal = m.unlockCash;
+            const unlocked = isModelUnlocked('porsche911');
+            const ready = canUnlockModel('porsche911');
+            const cappedCash = Math.min(cash, goal);
+            const pct = Math.min(100, Math.round((cash / goal) * 100));
+            const remaining = Math.max(0, goal - cash);
+
+            // 1. Top Viewport HUD Pill
+            const pill = document.getElementById('vip-unlock-pill');
+            const pillIcon = document.getElementById('vip-pill-icon');
+            const pillText = document.getElementById('vip-pill-text');
+            if (pill && pillIcon && pillText) {
+                pill.classList.remove('border-amber-400/45', 'border-emerald-400', 'text-amber-300', 'text-emerald-300', 'animate-pulse');
+                if (unlocked) {
+                    pillIcon.textContent = '🏆';
+                    pillText.textContent = '911 GT3 RS Unlocked';
+                    pill.classList.add('border-amber-400/45', 'text-amber-300');
+                } else if (ready) {
+                    pillIcon.textContent = '🔓';
+                    pillText.textContent = 'Unlock 911 GT3 RS!';
+                    pill.classList.add('border-emerald-400', 'text-emerald-300', 'animate-pulse');
+                } else {
+                    pillIcon.textContent = '🔒';
+                    pillText.textContent = `911 GT3 RS • ${formatMoney(cappedCash)} / $250k`;
+                    pill.classList.add('border-amber-400/45', 'text-amber-300');
+                }
+            }
+
+            // 2. Client Challenge Panel Tracker
+            const cIcon = document.getElementById('challenge-vip-icon');
+            const cProgText = document.getElementById('challenge-vip-progress-text');
+            const cBar = document.getElementById('challenge-vip-bar');
+            const cBtn = document.getElementById('btn-challenge-unlock-porsche');
+            if (cIcon && cProgText && cBar && cBtn) {
+                cBar.style.width = pct + '%';
+                if (unlocked) {
+                    cIcon.textContent = '🏆';
+                    cProgText.textContent = 'UNLOCKED';
+                    cBtn.textContent = '🏎️ Drive Porsche 911 GT3 RS';
+                    cBtn.classList.remove('hidden');
+                } else if (ready) {
+                    cIcon.textContent = '🔓';
+                    cProgText.textContent = `${formatMoney(goal)} / ${formatMoney(goal)} (100%)`;
+                    cBtn.textContent = '🔓 Unlock Porsche 911 GT3 RS Now';
+                    cBtn.classList.remove('hidden');
+                } else {
+                    cIcon.textContent = '🔒';
+                    cProgText.textContent = `${formatMoney(cappedCash)} / ${formatMoney(goal)} (${pct}%)`;
+                    cBtn.classList.add('hidden');
+                }
+            }
+
+            // 3. VIP Unlock Modal
+            const mBadge = document.getElementById('vip-modal-status-badge');
+            const mProg = document.getElementById('vip-modal-progress-label');
+            const mBar = document.getElementById('vip-modal-progress-bar');
+            const mHint = document.getElementById('vip-modal-hint');
+            const mBtn = document.getElementById('btn-vip-modal-action');
+            if (mBadge && mProg && mBar && mHint && mBtn) {
+                mProg.textContent = `${formatMoney(cappedCash)} / ${formatMoney(goal)} (${pct}%)`;
+                mBar.style.width = pct + '%';
+                mBtn.className = 'game-btn touch-target flex-1 px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-lg';
+                if (unlocked) {
+                    mBadge.textContent = 'UNLOCKED';
+                    mBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-emerald-500 text-slate-950';
+                    mHint.innerHTML = '🏆 <strong class="text-emerald-300">Porsche 911 GT3 RS</strong> is permanently unlocked in your garage as your 5th vehicle model!';
+                    mBtn.textContent = '🏎️ Customize Porsche 911 GT3 RS';
+                    mBtn.classList.add('bg-amber-400', 'hover:bg-amber-300', 'text-slate-950');
+                } else if (ready) {
+                    mBadge.textContent = 'READY TO UNLOCK';
+                    mBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-emerald-400 text-slate-950 animate-pulse';
+                    mHint.innerHTML = '🎉 You earned <strong class="text-emerald-300">$250,000</strong> in Client Challenge! Click below to permanently unlock your 5th model.';
+                    mBtn.textContent = '🔓 Unlock Porsche 911 GT3 RS';
+                    mBtn.classList.add('bg-gradient-to-r', 'from-amber-400', 'to-emerald-400', 'text-slate-950');
+                } else {
+                    mBadge.textContent = 'LOCKED';
+                    mBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-white/10 text-slate-200';
+                    mHint.innerHTML = `Earn <strong class="text-amber-300">${formatMoney(remaining)}</strong> more in Client Challenge to unlock <strong class="text-white">Porsche 911 GT3 RS</strong> as your 5th vehicle model.`;
+                    mBtn.textContent = challengeActive ? '▶ Continue Client Challenge' : '▶ Play Client Challenge';
+                    mBtn.classList.add('bg-sky-500', 'hover:bg-sky-400', 'text-slate-950');
+                }
+            }
+        }
+
+        function openVipUnlockModal() {
+            updateVipUnlockUI();
+            const modal = document.getElementById('vip-unlock-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+        function closeVipUnlockModal() {
+            const modal = document.getElementById('vip-unlock-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+        function claimPorscheUnlock() {
+            if (!isModelUnlocked('porsche911')) {
+                if (cash < MODELS.porsche911.unlockCash) {
+                    openVipUnlockModal();
+                    return;
+                }
+                porscheUnlocked = true;
+                saveGarageProgress();
+                initAudio();
+                playSuccess();
+                showToast('🏆 Unlocked 5th Model: Porsche 911 GT3 RS!', 'success');
+            }
+            closeVipUnlockModal();
+            updateVipUnlockUI();
+            window.selectModel('porsche911');
+        }
+
+        window.openVipUnlockModal = openVipUnlockModal;
+        window.closeVipUnlockModal = closeVipUnlockModal;
+        window.claimPorscheUnlock = claimPorscheUnlock;
+        window.handleVipPillClick = function () {
+            initAudio();
+            playClick('G5');
+            if (isModelUnlocked('porsche911')) {
+                window.selectModel('porsche911');
+                selectTab('model');
+            } else {
+                openVipUnlockModal();
+            }
+        };
+        window.handleChallengeVipAction = function () {
+            if (canUnlockModel('porsche911')) claimPorscheUnlock();
+            else if (isModelUnlocked('porsche911')) window.selectModel('porsche911');
+            else openVipUnlockModal();
+        };
+        window.handleVipModalPrimaryAction = function () {
+            if (canUnlockModel('porsche911')) {
+                claimPorscheUnlock();
+            } else if (isModelUnlocked('porsche911')) {
+                closeVipUnlockModal();
+                window.selectModel('porsche911');
+            } else {
+                closeVipUnlockModal();
+                if (!challengeActive) startChallengeMode();
+                showToast('Complete VIP orders to earn $250,000 and unlock Porsche 911 GT3 RS!', 'info');
+            }
+        };
+
         window.selectModel = function (modelId) {
+            if (!isModelUnlocked(modelId)) {
+                if (canUnlockModel(modelId)) {
+                    claimPorscheUnlock();
+                    return;
+                }
+                playClick('D4');
+                openVipUnlockModal();
+                return;
+            }
             const patch = { model: modelId };
             if (modelId === 'cybertruck' && config.model !== 'cybertruck') {
                 patch.paint = 'steel';
                 patch.wheels = 'cyber';
+            } else if (modelId === 'porsche911' && config.model !== 'porsche911') {
+                patch.paint = 'white';
+                patch.wrap = 'none';
             }
             updateConfig(patch);
             if (activeCamPreset === 'interior') setCameraPreset('interior');
@@ -6258,12 +7215,23 @@
             const order = CLIENT_ORDERS[currentOrderIdx % CLIENT_ORDERS.length];
             clearInterval(orderTimerInterval);
             const totalEarned = order.reward + Math.max(0, orderTimeLeft) * 100;
+            const wasReadyOrUnlocked = porscheUnlocked || cash >= MODELS.porsche911.unlockCash;
             cash += totalEarned;
             rep += 1;
+            const justReachedPorscheGoal = !wasReadyOrUnlocked && cash >= MODELS.porsche911.unlockCash;
+            saveGarageProgress();
             document.getElementById('hud-cash').textContent = cash.toLocaleString('en-US');
             document.getElementById('hud-rep').textContent = rep;
+            updateVipUnlockUI();
             playSuccess();
-            showToast(`🏆 Delivered! Earned ${formatMoney(totalEarned)} (incl. speed bonus)`, 'success');
+            if (justReachedPorscheGoal) {
+                showToast(`🎉 $250,000 REACHED! Click Unlock to claim Porsche 911 GT3 RS!`, 'success');
+                renderTabContent();
+                openVipUnlockModal();
+            } else {
+                showToast(`🏆 Delivered! Earned ${formatMoney(totalEarned)} (incl. speed bonus)`, 'success');
+                if (activeTab === 'model') renderTabContent();
+            }
             currentOrderIdx = (currentOrderIdx + 1) % CLIENT_ORDERS.length;
             pendingOrderTimeout = setTimeout(() => { if (challengeActive) loadOrder(currentOrderIdx); }, 1400);
         }
@@ -6273,7 +7241,8 @@
             playClick('A5');
             const pick = arr => arr[Math.floor(Math.random() * arr.length)];
             const prevAssetKey = getActiveAssetKey(config);
-            const randModel = pick(Object.keys(MODELS));
+            const unlockedModelIds = Object.keys(MODELS).filter(isModelUnlocked);
+            const randModel = pick(unlockedModelIds);
             const randPerf = Math.random() > 0.45;
             const randLwb = !randPerf && !!MODELS[randModel].lwbGlbPaths && Math.random() > 0.5;
             config = {
@@ -6459,6 +7428,7 @@
                 } else if (e.key === 'Escape') {
                     window.closeMaterialMapper();
                     window.closePhotoModal();
+                    window.closeVipUnlockModal();
                     const shell = document.getElementById('app-shell');
                     if (shell.classList.contains('customizer-hidden')) setCustomizerHidden(false);
                 }
@@ -6468,7 +7438,19 @@
         function applyQueryParams() {
             try {
                 const q = new URLSearchParams(window.location.search);
-                if (q.get('model') && MODELS[q.get('model')]) config.model = q.get('model');
+                const qCash = parseInt(q.get('cash'), 10);
+                if (Number.isFinite(qCash) && qCash >= 0) {
+                    cash = Math.max(cash, qCash);
+                    const cashEl = document.getElementById('hud-cash');
+                    if (cashEl) cashEl.textContent = cash.toLocaleString('en-US');
+                }
+                if (q.get('unlock') === '1') {
+                    porscheUnlocked = true;
+                    cash = Math.max(cash, MODELS.porsche911.unlockCash);
+                    const cashEl = document.getElementById('hud-cash');
+                    if (cashEl) cashEl.textContent = cash.toLocaleString('en-US');
+                }
+                if (q.get('model') && MODELS[q.get('model')] && isModelUnlocked(q.get('model'))) config.model = q.get('model');
                 if (q.get('perf') === '1' || q.get('performance') === '1') { config.performance = true; config.longWheelbase = false; }
                 if (q.get('perf') === '0' || q.get('performance') === '0') config.performance = false;
                 if (q.get('lwb') === '1' || q.get('variant') === 'lwb') { config.longWheelbase = true; config.performance = false; }
@@ -6493,6 +7475,8 @@
                     photo: q.get('photo') === '1',
                     fullscreen: q.get('fullscreen') === '1',
                     launch: q.get('launch') === '1',
+                    vip: q.get('vip') === '1',
+                    challenge: q.get('challenge') === '1',
                     radius: Number.isFinite(qRad) ? qRad : null
                 };
             } catch (e) { return {}; }
@@ -6500,13 +7484,17 @@
 
         // Bootstrap ES Module (render UI immediately while GLB asset loads asynchronously)
         async function bootstrap() {
+            loadGarageProgress();
             const initial = applyQueryParams();
             initThree();
             bindEvents();
             updateSpecsUI();
+            updateVipUnlockUI();
             renderTabContent();
             updateSpinBtnUI();
             updateQuickLightsBtnUI();
+            if (initial.challenge) startChallengeMode();
+            if (initial.vip) openVipUnlockModal();
             animate();
             await loadOrRebuildCar(true);
             if (initial.tab) selectTab(initial.tab);
@@ -6522,6 +7510,7 @@
                 camRadius = targetRadius;
             }
             updateSpecsUI();
+            updateVipUnlockUI();
             renderTabContent();
             updateQuickLightsBtnUI();
             if (initial.fullscreen) setCustomizerHidden(true);
