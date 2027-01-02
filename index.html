@@ -3,6 +3,8 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#090b10">
     <meta name="description"
@@ -666,7 +668,7 @@
                     class="tab-btn active shrink-0 sm:flex-1 whitespace-nowrap px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 border border-transparent transition">Model</button>
                 <button type="button" role="tab" id="tab-paint" aria-selected="false" aria-controls="customiser-content"
                     data-tab="paint"
-                    class="tab-btn shrink-0 sm:flex-1 whitespace-nowrap px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 border border-transparent transition">Wraps</button>
+                    class="tab-btn shrink-0 sm:flex-1 whitespace-nowrap px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 border border-transparent transition">Exterior</button>
                 <button type="button" role="tab" id="tab-interior" aria-selected="false"
                     aria-controls="customiser-content" data-tab="interior"
                     class="tab-btn shrink-0 sm:flex-1 whitespace-nowrap px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 border border-transparent transition">Interior</button>
@@ -1885,15 +1887,18 @@
                 g.addColorStop(1.0, '#f5d0fe');
                 ctx.fillStyle = g;
                 ctx.fillRect(0, 0, size, size);
-                // Soft dreamy silk waves
-                for (let i = 0; i < 8; i++) {
-                    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-                    ctx.lineWidth = 26;
-                    ctx.beginPath();
-                    ctx.moveTo(0, i * 140);
-                    ctx.bezierCurveTo(size * 0.35, i * 140 - 80, size * 0.65, i * 140 + 80, size, i * 140);
-                    ctx.stroke();
-                }
+                // Soft seamless pearlescent highlights (zero vertical line banding)
+                [
+                    [0.25, 0.30, 0.42, 'rgba(255,255,255,0.22)'],
+                    [0.72, 0.45, 0.46, 'rgba(255,240,250,0.20)'],
+                    [0.48, 0.78, 0.44, 'rgba(224,242,254,0.22)']
+                ].forEach(([cx, cy, r, col]) => {
+                    const rg = ctx.createRadialGradient(size * cx, size * cy, 10, size * cx, size * cy, size * r);
+                    rg.addColorStop(0, col);
+                    rg.addColorStop(1, 'rgba(255,255,255,0)');
+                    ctx.fillStyle = rg;
+                    ctx.fillRect(0, 0, size, size);
+                });
             } else if (wrapId === 'rose_marble') {
                 const bg = ctx.createLinearGradient(0, 0, size, size);
                 bg.addColorStop(0, '#fff5f7');
@@ -3068,13 +3073,6 @@
         function computeCarSpaceWrapUVs(mesh, carBox, sideBounds = null) {
             const geom = mesh.geometry;
             if (!geom || !geom.attributes || !geom.attributes.position) return;
-            if (!mesh.userData.origUV && geom.attributes.uv) {
-                mesh.userData.origUV = geom.attributes.uv.clone();
-                // Copy original UV0 to uv1 so embedded aoMap stays aligned during car wraps!
-                if (!geom.attributes.uv1) {
-                    geom.setAttribute('uv1', geom.attributes.uv.clone());
-                }
-            }
             if (mesh.userData.wrapUV) return;
 
             const pos = geom.attributes.position;
@@ -3116,6 +3114,8 @@
             }
             mesh.userData.wrapUV = new THREE.BufferAttribute(uvs, 2);
             mesh.userData.sideWrapUV = new THREE.BufferAttribute(sideUvs, 2);
+            // Store procedural wrap UVs on uv2 (channel 2) so original glTF uv0/uv1 and baked aoMap NEVER get disturbed or misaligned!
+            geom.setAttribute('uv2', mesh.userData.wrapUV);
         }
 
         function clearActiveWrapTextures() {
@@ -3257,9 +3257,9 @@
 
             const useWrap = config.wrap !== 'none';
             const wrapTex = useWrap ? createWrapTextures(config.wrap, paintObj.hex) : { map: null, bumpMap: null, emissiveMap: null };
-            if (wrapTex.map) activeWrapTextures.push(wrapTex.map);
-            if (wrapTex.bumpMap) activeWrapTextures.push(wrapTex.bumpMap);
-            if (wrapTex.emissiveMap) activeWrapTextures.push(wrapTex.emissiveMap);
+            if (wrapTex.map) { wrapTex.map.channel = 2; activeWrapTextures.push(wrapTex.map); }
+            if (wrapTex.bumpMap) { wrapTex.bumpMap.channel = 2; activeWrapTextures.push(wrapTex.bumpMap); }
+            if (wrapTex.emissiveMap) { wrapTex.emissiveMap.channel = 2; activeWrapTextures.push(wrapTex.emissiveMap); }
 
             const trimTex = createInteriorTrimTexture(trimObj.id);
             activeWrapTextures.push(trimTex);
@@ -3288,10 +3288,11 @@
                     mat.map = useWrap ? wrapTex.map : null;
                     mat.bumpMap = useWrap ? wrapTex.bumpMap : null;
                     mat.bumpScale = useWrap && wrapTex.bumpMap ? 0.015 : 0;
-                    // Preserve baked ambient occlusion on uv1 while wrap uses uv0!
+                    // Detach baked aoMap completely during active wraps so ZERO dark strips, smudges, or UV-gutter blotches can ever bleed through (even in Stealth Matte); restore on Factory Paint!
+                    mat.aoMap = useWrap ? null : o.aoMap;
                     if (mat.aoMap) {
-                        mat.aoMap.channel = useWrap ? 1 : 0;
-                        mat.aoMapIntensity = 0.85;
+                        mat.aoMap.channel = 0;
+                        mat.aoMapIntensity = o.aoMapIntensity;
                     }
                     if (useWrap && wrapTex.emissiveMap) {
                         mat.emissive.set(wrapObj.emissive || '#00f0ff');
@@ -3302,15 +3303,15 @@
                         mat.emissiveMap = null;
                         mat.emissiveIntensity = 0;
                     }
-                    entry.meshes.forEach(mesh => {
-                        if (useWrap && wrapObj.useSideUV && mesh.userData.sideWrapUV) {
-                            mesh.geometry.setAttribute('uv', mesh.userData.sideWrapUV);
-                        } else if (useWrap && mesh.userData.wrapUV) {
-                            mesh.geometry.setAttribute('uv', mesh.userData.wrapUV);
-                        } else if (!useWrap && mesh.userData.origUV) {
-                            mesh.geometry.setAttribute('uv', mesh.userData.origUV);
-                        }
-                    });
+                    if (useWrap) {
+                        entry.meshes.forEach(mesh => {
+                            if (wrapObj.useSideUV && mesh.userData.sideWrapUV) {
+                                mesh.geometry.setAttribute('uv2', mesh.userData.sideWrapUV);
+                            } else if (mesh.userData.wrapUV) {
+                                mesh.geometry.setAttribute('uv2', mesh.userData.wrapUV);
+                            }
+                        });
+                    }
                     mat.needsUpdate = true;
                 } else if (entry.role === 'glass') {
                     // Preserve embedded window-frit / ceramic roof glass textures when present!
@@ -3468,7 +3469,11 @@
                     mat.roughness = o.roughness;
                     mat.transparent = o.transparent;
                     mat.opacity = o.opacity;
-                    if (mat.aoMap) mat.aoMap.channel = 0;
+                    mat.aoMap = o.aoMap;
+                    if (mat.aoMap) {
+                        mat.aoMap.channel = 0;
+                        mat.aoMapIntensity = o.aoMapIntensity;
+                    }
                     if ('clearcoat' in mat && o.clearcoat !== undefined) {
                         mat.clearcoat = o.clearcoat;
                         mat.clearcoatRoughness = o.clearcoatRoughness;
@@ -5248,6 +5253,8 @@
                                 color: mat.color ? mat.color.clone() : new THREE.Color(0xffffff),
                                 map: mat.map || null,
                                 bumpMap: mat.bumpMap || null,
+                                aoMap: mat.aoMap || null,
+                                aoMapIntensity: mat.aoMapIntensity !== undefined ? mat.aoMapIntensity : 1,
                                 emissive: mat.emissive ? mat.emissive.clone() : new THREE.Color(0x000000),
                                 emissiveMap: mat.emissiveMap || null,
                                 emissiveIntensity: mat.emissiveIntensity || 0,
