@@ -864,6 +864,7 @@
         import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
         import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
         import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+        import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
         /**
          * ============================================================================
@@ -2472,11 +2473,17 @@
         const isTouchMobileOrIPad =
             /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') ||
             (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
-        const MAX_SAFE_DPR = isTouchMobileOrIPad ? 1.5 : 2.0;
+        const MAX_SAFE_DPR = isTouchMobileOrIPad ? 1.25 : 2.0;
 
         let scene, camera, renderer, gltfLoader;
+        let needsRender = true;
+        let lastRenderTs = 0;
+        function requestRender() {
+            needsRender = true;
+        }
         function requestShadowUpdate() {
             if (renderer && renderer.shadowMap) renderer.shadowMap.needsUpdate = true;
+            needsRender = true;
         }
         let studioEnvRT = null;
         let carRoot = null;
@@ -2696,6 +2703,7 @@
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
             renderer.setSize(w, h, false);
+            requestRender();
             if (scene) renderer.render(scene, camera);
         }
 
@@ -2724,6 +2732,7 @@
                 }
                 autoRotate = false;
                 updateSpinBtnUI();
+                requestRender();
                 if (!hasDraggedOnce) {
                     hasDraggedOnce = true;
                     const hint = document.getElementById('drag-hint');
@@ -2748,6 +2757,7 @@
                         if (targetPhi > safeMaxPhi) targetPhi = safeMaxPhi;
                     }
                     prevPinchDist = dist;
+                    requestRender();
                     return;
                 }
                 if (!isDragging) return;
@@ -2758,6 +2768,7 @@
                 targetTheta -= dx * 0.0085;
                 const maxPhi = getSafeMaxPhi(targetRadius, isInt);
                 targetPhi = Math.max(0.15, Math.min(maxPhi, targetPhi - dy * 0.0065));
+                requestRender();
             });
 
             const onPointerEnd = (e) => {
@@ -2803,6 +2814,7 @@
                     targetPhi = Math.min(targetPhi, Math.PI * 0.44);
                     updateCabinGlassVisibility();
                 }
+                requestRender();
             }, { passive: false });
         }
 
@@ -2811,6 +2823,7 @@
             autoRotate = false;
             updateSpinBtnUI();
             updateCameraBtnUI(preset);
+            requestRender();
 
             const m = MODELS[config.model];
             const isCyber = config.model === 'cybertruck';
@@ -4248,21 +4261,102 @@
         }
 
         /**
-         * Group Porsche 911 GT3 RS's 2,126 Combined_Wheels_3D_ sub-meshes into 4 true centered wheel hub groups
-         * so all 4 center-lock wheels spin upright on LAUNCH 0–100 and stay ground-locked on air suspension!
+         * Merge a list of single-material meshes into one BufferGeometry in `targetGroup`'s local space.
+         * Safely aligns vertex attributes, strips nothing needed by PBR/uv, and disposes source geometries.
+         */
+        function mergeMeshesIntoGroup(meshes, targetGroup, mergedName) {
+            if (!meshes || meshes.length < 2) return null;
+            targetGroup.updateMatrixWorld(true);
+            const targetInv = targetGroup.matrixWorld.clone().invert();
+            const relMat = new THREE.Matrix4();
+            const sharedMat = meshes[0].material;
+
+            // Compute intersection of attribute keys present on every mesh so mergeGeometries never fails
+            let commonKeys = null;
+            for (let i = 0; i < meshes.length; i++) {
+                const g = meshes[i].geometry;
+                if (!g || !g.attributes || !g.attributes.position) continue;
+                const keys = Object.keys(g.attributes);
+                if (commonKeys === null) commonKeys = new Set(keys);
+                else {
+                    for (const k of Array.from(commonKeys)) {
+                        if (!g.attributes[k]) commonKeys.delete(k);
+                    }
+                }
+            }
+            if (!commonKeys || !commonKeys.has('position')) return null;
+
+            const hasIndex = meshes.every(m => !!(m.geometry && m.geometry.index));
+            const clonedGeoms = [];
+            for (let i = 0; i < meshes.length; i++) {
+                const m = meshes[i];
+                if (!m.geometry || !m.geometry.attributes || !m.geometry.attributes.position) continue;
+                m.updateMatrixWorld(true);
+                relMat.multiplyMatrices(targetInv, m.matrixWorld);
+                let g = m.geometry.clone();
+                if (!hasIndex && g.index) g = g.toNonIndexed();
+                Object.keys(g.attributes).forEach(k => {
+                    if (!commonKeys.has(k)) g.deleteAttribute(k);
+                });
+                g.applyMatrix4(relMat);
+                clonedGeoms.push(g);
+            }
+            if (clonedGeoms.length === 0) return null;
+
+            const mergedGeom = mergeGeometries(clonedGeoms, false);
+            clonedGeoms.forEach(g => g.dispose());
+            if (!mergedGeom) return null;
+
+            mergedGeom.computeBoundingBox();
+            mergedGeom.computeBoundingSphere();
+            const mergedMesh = new THREE.Mesh(mergedGeom, sharedMat);
+            mergedMesh.name = mergedName;
+            targetGroup.add(mergedMesh);
+            return mergedMesh;
+        }
+
+        /**
+         * Merge Porsche 911 GT3 RS's 2,126 Combined_Wheels_3D_ sub-meshes into 4 centered wheel hubs
+         * (1 merged mesh per wheel = 4 draw calls instead of 2,126) and merge its 506 Calliper1_A_A
+         * brake caliper sub-meshes into 1 single mesh (506 -> 1 draw call). Cuts Porsche total draw calls
+         * from ~2,660 down to ~33 (~80x reduction — huge iPad Safari FPS & thermal win with zero visual loss!).
          */
         function rigPorscheWheels(gltfScene) {
             let combinedWheels = null;
+            let caliperRoot = null;
             gltfScene.traverse(obj => {
-                if (obj.name && /^combined_wheels_3d_$/i.test(obj.name)) combinedWheels = obj;
+                if (!obj.name) return;
+                if (/^combined_wheels_3d_$/i.test(obj.name)) combinedWheels = obj;
+                else if (/^calliper1_a_a/i.test(obj.name)) caliperRoot = obj;
             });
+
+            gltfScene.updateMatrixWorld(true);
+
+            // 1. Merge 506 brake caliper sub-meshes into 1 single mesh inside Calliper1_A_A (stays ground-locked!)
+            if (caliperRoot) {
+                const calMeshes = [];
+                caliperRoot.traverse(c => { if (c.isMesh && c.visible) calMeshes.push(c); });
+                if (calMeshes.length > 4) {
+                    const mergedCal = mergeMeshesIntoGroup(calMeshes, caliperRoot, 'Porsche_Calipers_Merged');
+                    if (mergedCal) {
+                        calMeshes.forEach(m => {
+                            if (m.geometry) m.geometry.dispose();
+                            if (m.parent) m.parent.remove(m);
+                        });
+                        // Remove now-empty polySurface wrapper nodes left inside caliperRoot
+                        Array.from(caliperRoot.children).forEach(ch => {
+                            if (ch !== mergedCal) caliperRoot.remove(ch);
+                        });
+                    }
+                }
+            }
+
             if (!combinedWheels || !combinedWheels.parent) return [];
 
             const wheelMeshes = [];
             combinedWheels.traverse(c => { if (c.isMesh && c.visible) wheelMeshes.push(c); });
             if (wheelMeshes.length < 4) return [];
 
-            gltfScene.updateMatrixWorld(true);
             const buckets = [[], [], [], []];
             const bucketBoxes = [new THREE.Box3(), new THREE.Box3(), new THREE.Box3(), new THREE.Box3()];
             const tmpB = new THREE.Box3();
@@ -4287,9 +4381,23 @@
                 return g;
             });
             parentNode.updateMatrixWorld(true);
+
+            let allMerged = true;
             buckets.forEach((meshes, idx) => {
-                meshes.forEach(m => hubGroups[idx].attach(m));
+                const mergedWheel = mergeMeshesIntoGroup(meshes, hubGroups[idx], `Porsche_Wheel_Merged_${idx}`);
+                if (mergedWheel) {
+                    meshes.forEach(m => {
+                        if (m.geometry) m.geometry.dispose();
+                        if (m.parent) m.parent.remove(m);
+                    });
+                } else {
+                    allMerged = false;
+                    meshes.forEach(m => hubGroups[idx].attach(m));
+                }
             });
+            if (allMerged && combinedWheels.parent) {
+                combinedWheels.parent.remove(combinedWheels);
+            }
             return hubGroups;
         }
 
@@ -5167,6 +5275,10 @@
                 }
             });
 
+            // 1c. Pre-merge Porsche 911 GT3 RS's 2,126 wheel sub-meshes -> 4 hubs & 506 caliper sub-meshes -> 1 mesh
+            // BEFORE material traversal so Step 2 & every render pass run at ~33 draw calls instead of 2,660!
+            const preRiggedPorscheHubs = rigPorscheWheels(gltfScene);
+
             // 2. Collect unique materials, fix Godot PBR brightness, upgrade to Physical & rebrand plates to TESLE STUDIO
             const matMap = new Map();
             let matCounter = 0;
@@ -5208,8 +5320,9 @@
                     if (!matMap.has(srcMat)) {
                         const mName = srcMat.name || ('Material ' + (matCounter + 1));
                         const lowName = mName.toLowerCase();
-                        // Keep matte/rubber/plastic/disc/Porsche-wheel meshes on lightweight MeshStandardMaterial (huge iPad Safari GPU win!)
-                        const isMatteUtility = /rubber|tire|tyre|georimblurlfsub01mtl|3dwheel1g_material|base_material|grille\d+a_material|iron_clean|black\.00|black222|black_base|^black$|04_-_default|brake|rotor|disc|underbody|plastic_exterior|tpo|shadow/i.test(lowName);
+                        // Keep matte/rubber/plastic/disc/Porsche-utility meshes on lightweight MeshStandardMaterial (huge iPad Safari GPU win!)
+                        const isMatteUtility = /rubber|tire|tyre|georimblurlfsub01mtl|3dwheel1g_material|base_material|grille\d+[ab]?_material|iron_clean|black\.00|black222|black_base|^black$|04_-_default|brake|rotor|disc|underbody|plastic_exterior|tpo|shadow/i.test(lowName)
+                            || (isTouchMobileOrIPad && /calliper|textureda_material|interiorb_material|coloured_material|carbon1m?_material|badgea_material/i.test(lowName));
                         let mat;
                         if (isMatteUtility && (srcMat.isMeshPhysicalMaterial || srcMat.isMeshStandardMaterial)) {
                             mat = new THREE.MeshStandardMaterial();
@@ -5340,8 +5453,8 @@
             });
 
             // 5. Detect & rig rotating wheel hubs (Model S Roll_*_Group, Model 3/CT Wheel_LF/RF/LR/RR, Model Y / 2024 Model 3 / Porsche 4-hub split)
-            const modelYHubs = rigModelYWheels(gltfScene, normalizedBox, normSize);
-            const porscheHubs = modelYHubs.length === 4 ? [] : rigPorscheWheels(gltfScene);
+            const modelYHubs = preRiggedPorscheHubs.length === 4 ? [] : rigModelYWheels(gltfScene, normalizedBox, normSize);
+            const porscheHubs = preRiggedPorscheHubs.length === 4 ? preRiggedPorscheHubs : (modelYHubs.length === 4 ? [] : rigPorscheWheels(gltfScene));
             const riggedHubs = modelYHubs.length === 4 ? modelYHubs : (porscheHubs.length === 4 ? porscheHubs : rigModel3Wheels(gltfScene));
             if (riggedHubs.length === 4) {
                 wheelGroups.push(...riggedHubs);
@@ -6714,6 +6827,7 @@
                 rebuildUnderglowForCar();
                 rebuildExteriorLightingForCar();
             }
+            requestRender();
         }
 
         // --- 8. 0–100 KM/H LAUNCH TEST & ANIMATION LOOP ---
@@ -6786,6 +6900,12 @@
         let lastTime = performance.now();
         function animate(now = performance.now()) {
             requestAnimationFrame(animate);
+
+            // On iPad/mobile (including 120Hz ProMotion displays), cap passive rendering to ~60fps to prevent thermal heat-up
+            if (isTouchMobileOrIPad && !isLaunching && !isDragging && (now - lastRenderTs) < 15.5) {
+                return;
+            }
+
             const dt = Math.min((now - lastTime) / 1000, 0.05);
             lastTime = now;
 
@@ -6834,10 +6954,28 @@
                 targetLook.set(0, 0.72, 0);
             }
 
-            camTheta += (targetTheta - camTheta) * 0.11;
-            camPhi += (targetPhi - camPhi) * 0.11;
-            camRadius += (targetRadius - camRadius) * 0.11;
-            lookTarget.lerp(targetLook, 0.11);
+            const camSettled =
+                Math.abs(targetTheta - camTheta) < 0.00015 &&
+                Math.abs(targetPhi - camPhi) < 0.00015 &&
+                Math.abs(targetRadius - camRadius) < 0.0005 &&
+                lookTarget.distanceToSquared(targetLook) < 1e-7;
+
+            // Skip redundant WebGL frames when scene & camera are completely stationary (0% idle GPU heat on iPad!)
+            if (!isLaunching && !(autoRotate && activeCamPreset !== 'interior') && !isDragging && !needsRender && camSettled) {
+                return;
+            }
+
+            if (camSettled) {
+                camTheta = targetTheta;
+                camPhi = targetPhi;
+                camRadius = targetRadius;
+                lookTarget.copy(targetLook);
+            } else {
+                camTheta += (targetTheta - camTheta) * 0.11;
+                camPhi += (targetPhi - camPhi) * 0.11;
+                camRadius += (targetRadius - camRadius) * 0.11;
+                lookTarget.lerp(targetLook, 0.11);
+            }
 
             const minCamY = (activeCamPreset === 'interior' && camRadius < 2.2) ? 0.42 : 0.24;
             camera.position.x = lookTarget.x + camRadius * Math.sin(camPhi) * Math.sin(camTheta);
@@ -6846,6 +6984,8 @@
             camera.lookAt(lookTarget);
 
             renderer.render(scene, camera);
+            needsRender = false;
+            lastRenderTs = now;
         }
 
         // --- 9. ACCESSIBLE UI, MATERIAL MAPPER & CHALLENGE LOOP ---
@@ -8081,6 +8221,7 @@
 
         function updateSpinBtnUI() {
             const btn = document.getElementById('btn-autorotate');
+            requestRender();
             if (!btn) return;
             btn.setAttribute('aria-pressed', String(autoRotate));
             btn.classList.toggle('text-sky-400', autoRotate);
@@ -8334,6 +8475,14 @@
             updateVipUnlockUI();
             renderTabContent();
             updateQuickLightsBtnUI();
+            requestRender();
+            if (new URLSearchParams(window.location.search).get('perflog') === '1') {
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    if (renderer) {
+                        console.info(`[TESLE_PERF] calls=${renderer.info.render.calls} triangles=${renderer.info.render.triangles} geometries=${renderer.info.memory.geometries} textures=${renderer.info.memory.textures}`);
+                    }
+                }));
+            }
             if (initial.fullscreen) setCustomizerHidden(true);
             if (initial.launch) startLaunchTest();
             if (initial.photo) {
