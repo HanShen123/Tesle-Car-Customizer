@@ -1100,14 +1100,19 @@
             { id: 'cyber', name: '20" Cyber Armored', price: 3500, rangeMod: -24, rimHex: '#252a34', desc: 'Heavy-duty polygonal off-road wheels' }
         ];
 
-        // Universal Wheel Finish Colors (Available on ALL 5 Vehicles / ALL 9 .GLB Models)
+        // Universal Wheel Finish Colors (Available on ALL 5 Vehicles / ALL 9 .GLB Models; Pyro Red exclusive to Porsche 911 GT3 RS)
         const WHEEL_COLORS = [
             { id: 'stock', name: 'Stock', hex: '#64748b', metalness: 0.72, roughness: 0.26, clearcoat: 0.35, price: 0, swatch: 'conic-gradient(from 45deg, #94a3b8, #334155, #e2e8f0, #1e293b, #94a3b8)' },
             { id: 'white', name: 'White', hex: '#f4f7fb', metalness: 0.12, roughness: 0.16, clearcoat: 0.85, price: 600, swatch: 'radial-gradient(circle at 30% 30%, #ffffff, #cbd5e1 140%)' },
             { id: 'silver', name: 'Silver', hex: '#e2e8f0', metalness: 0.58, roughness: 0.18, clearcoat: 0.55, price: 600, swatch: 'radial-gradient(circle at 30% 30%, #f8fafc, #94a3b8 140%)' },
             { id: 'gold', name: 'Gold', hex: '#e0ae3f', metalness: 0.74, roughness: 0.22, clearcoat: 0.48, price: 1200, swatch: 'radial-gradient(circle at 30% 30%, #fde68a, #b47b1e 145%)' },
-            { id: 'black', name: 'Black', hex: '#141820', metalness: 0.42, roughness: 0.28, clearcoat: 0.45, price: 800, swatch: 'radial-gradient(circle at 30% 30%, #374151, #090b10 140%)' }
+            { id: 'black', name: 'Black', hex: '#141820', metalness: 0.42, roughness: 0.28, clearcoat: 0.45, price: 800, swatch: 'radial-gradient(circle at 30% 30%, #374151, #090b10 140%)' },
+            { id: 'pyro_red', name: 'Red', fullName: 'Pyro Red', hex: '#b9121e', metalness: 0.34, roughness: 0.20, clearcoat: 0.65, price: 1200, porscheOnly: true, swatch: 'radial-gradient(circle at 30% 30%, #ef4444, #7f0d16 145%)' }
         ];
+
+        function getAvailableWheelColors(cfg = config) {
+            return isPorsche(cfg) ? WHEEL_COLORS : WHEEL_COLORS.filter(wc => !wc.porscheOnly);
+        }
 
         // Authentic Porsche 911 GT3 RS (992.1) Exclusive Catalogs
         const PORSCHE_PAINTS = [
@@ -1133,9 +1138,9 @@
         const PORSCHE_WRAPS = [
             { id: 'none', name: 'Factory Paint', desc: 'Clean Stuttgart paint finish', price: 0, group: 'porsche', preview: 'linear-gradient(135deg, #334155, #0f172a)' },
             { id: 'p_weissach_carbon', name: 'Weissach Carbon Hood & Roof', desc: 'Exposed carbon hood & roof panel', price: 4800, group: 'porsche', preview: 'linear-gradient(90deg, #e2e8f0 24%, #181c24 24%, #272e3a 76%, #e2e8f0 76%)' },
-            { id: 'p_gt3rs_black', name: 'GT3 RS Script — Black', desc: 'Satin black side script & rocker', price: 2400, group: 'porsche', useSideUV: true, preview: 'linear-gradient(180deg, #f1f5f9 62%, #111827 62%, #111827 84%, #f1f5f9 84%)' },
-            { id: 'p_gt3rs_red', name: 'GT3 RS Script — Pyro Red', desc: 'Pyro Red motorsport side script', price: 2800, group: 'porsche', useSideUV: true, preview: 'linear-gradient(180deg, #f1f5f9 62%, #dc2626 62%, #dc2626 84%, #f1f5f9 84%)' },
-            { id: 'p_gt3rs_green', name: 'GT3 RS Script — Python', desc: 'Python Green Tribute side script', price: 2800, group: 'porsche', useSideUV: true, preview: 'linear-gradient(180deg, #f1f5f9 62%, #15803d 62%, #15803d 84%, #f1f5f9 84%)' },
+            { id: 'p_gt3rs_black', name: 'GT3 RS Script — Black', desc: 'Factory hollow GT3 RS band (Black)', price: 2400, group: 'porsche', useSideUV: true, preview: 'linear-gradient(180deg, #e2e8f0 32%, #111827 32%, #111827 40%, #e2e8f0 40%, #e2e8f0 60%, #111827 60%, #111827 68%, #e2e8f0 68%)' },
+            { id: 'p_gt3rs_red', name: 'GT3 RS Script — Pyro Red', desc: 'Factory hollow GT3 RS band (Pyro Red)', price: 2800, group: 'porsche', useSideUV: true, preview: 'linear-gradient(180deg, #e2e8f0 32%, #dc2626 32%, #dc2626 40%, #e2e8f0 40%, #e2e8f0 60%, #dc2626 60%, #dc2626 68%, #e2e8f0 68%)' },
+            { id: 'p_gt3rs_green', name: 'GT3 RS Script — Python', desc: 'Factory hollow GT3 RS band (Python Green)', price: 2800, group: 'porsche', useSideUV: true, preview: 'linear-gradient(180deg, #e2e8f0 32%, #15803d 32%, #15803d 40%, #e2e8f0 40%, #e2e8f0 60%, #15803d 60%, #15803d 68%, #e2e8f0 68%)' },
             { id: 'p_martini', name: 'Martini Racing Heritage', desc: 'Iconic navy, cyan & crimson stripes', price: 5200, group: 'porsche', preview: 'linear-gradient(90deg, #f8fafc 24%, #1e3a8a 24%, #1e3a8a 36%, #38bdf8 36%, #38bdf8 44%, #dc2626 44%, #dc2626 56%, #38bdf8 56%, #38bdf8 64%, #1e3a8a 64%, #1e3a8a 76%, #f8fafc 76%)' },
             { id: 'p_gulf', name: 'Gulf Racing Heritage', desc: 'Powder blue & racing marigold stripe', price: 5400, group: 'porsche', metalness: 0.34, roughness: 0.14, preview: 'linear-gradient(90deg, #7cc6e8 34%, #0f172a 34%, #0f172a 37%, #f97316 37%, #f97316 63%, #0f172a 63%, #0f172a 66%, #7cc6e8 66%)' },
             { id: 'p_pink_pig', name: 'Pink Pig (917/20)', desc: 'Le Mans blush pink motorsport cuts', price: 4600, group: 'porsche', metalness: 0.22, roughness: 0.24, preview: 'repeating-linear-gradient(135deg, #f5a6bc 0 12px, #e11d48 12px 14px, #f5a6bc 14px 26px)' }
@@ -2187,10 +2192,10 @@
                 ctx.fillRect(bandX - 3, 0, 3, size);
                 ctx.fillRect(bandX + bandW, 0, 3, size);
             } else if (wrapId === 'p_gt3rs_black' || wrapId === 'p_gt3rs_red' || wrapId === 'p_gt3rs_green') {
-                // Porsche Motorsport "GT3 RS" horizontal door script & lower rocker stripe over user's chosen Porsche paint
+                // Authentic Porsche 992.1 factory side decal: single bold accent horizontal band with hollow outlined "GT3 RS" lettering cut cleanly through the middle!
                 ctx.fillStyle = baseHex;
                 ctx.fillRect(0, 0, size, size);
-                const accent = wrapId === 'p_gt3rs_red' ? '#dc2626' : (wrapId === 'p_gt3rs_green' ? '#15803d' : '#11151d');
+                const accent = wrapId === 'p_gt3rs_red' ? '#c81622' : (wrapId === 'p_gt3rs_green' ? '#15803d' : '#14171f');
                 const drawPorSide = (isDriverSide) => {
                     ctx.save();
                     if (isDriverSide) {
@@ -2201,17 +2206,48 @@
                         ctx.transform(0, 1, -1, 0, size * 0.22, size * 0.50);
                     }
 
-                    // Classic Porsche GT3 RS lower door motorsport stripes
+                    // 1. Single bold horizontal Porsche Motorsport accent bar across lower door with clean angled ends
+                    const barY = 78;
+                    const barH = 62;
+                    const barHalfW = 395;
+                    const skewDx = 14;
                     ctx.fillStyle = accent;
-                    ctx.fillRect(-380, 92, 760, 22);
-                    ctx.fillRect(-380, 122, 760, 9);
+                    ctx.beginPath();
+                    ctx.moveTo(-barHalfW + skewDx, barY - barH / 2);
+                    ctx.lineTo(barHalfW + skewDx, barY - barH / 2);
+                    ctx.lineTo(barHalfW - skewDx, barY + barH / 2);
+                    ctx.lineTo(-barHalfW - skewDx, barY + barH / 2);
+                    ctx.closePath();
+                    ctx.fill();
 
-                    // Crisp upright horizontal "GT3 RS" motorsport side script centered on lower door
-                    ctx.font = 'italic 900 94px "Orbitron", "Inter", sans-serif';
+                    // 2. Wide, heavily slanted Porsche "GT3 RS" motorsport typography cut cleanly through the solid band
+                    ctx.save();
+                    ctx.translate(0, barY - 4);
+                    // Classic wide Porsche italic slant (~19 deg forward lean + wide stance)
+                    ctx.transform(1.18, 0, -0.34, 0.96, 0, 0);
+                    ctx.font = '900 104px "Orbitron", "Arial Black", "Inter", sans-serif';
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
-                    ctx.fillStyle = accent;
-                    ctx.fillText('GT3 RS', 0, 36);
+                    ctx.lineJoin = 'round';
+                    ctx.lineCap = 'round';
+
+                    // Pass A: Carve crisp body-paint outer gap so the solid band stops cleanly around the letter contours
+                    ctx.strokeStyle = baseHex;
+                    ctx.lineWidth = 22;
+                    ctx.strokeText('GT3RS', 0, 0);
+                    ctx.fillStyle = baseHex;
+                    ctx.fillText('GT3RS', 0, 0);
+
+                    // Pass B: Draw bold accent-colored outline of "GT3RS"
+                    ctx.strokeStyle = accent;
+                    ctx.lineWidth = 10.5;
+                    ctx.strokeText('GT3RS', 0, 0);
+
+                    // Pass C: Refill hollow interior in car's body paint color so paint shines through the letters!
+                    ctx.fillStyle = baseHex;
+                    ctx.fillText('GT3RS', 0, 0);
+                    ctx.restore();
+
                     ctx.restore();
                 };
                 drawPorSide(true);
@@ -2985,13 +3021,13 @@
             if (/^led$|led_strip|ambient_led|cabin_led|light_strip|^geodoorlintsub400251mtl$|^geodoorl2intsub651mtl$/.test(mName)) return 'ambientLed';
             if (/^screen$|^display$|front_screen|rear_screen|touchscreen|display_screen|infotainment|^geocockpithrsub000921mtl$/.test(mName)) return 'screen';
 
-            // 3. Keep headlight/taillight outer clear lenses clear (Model S Headlight_Lens_Clear, Model 3/Y Perf/CT Glass_Lights, Model Y glass_headlight222)
-            if (/headlight_lens_clear|model3_2024_lamplens_clear|glass_lights|glass_headlight|lamp_glass|rearbumper_glass|headlight_glass|taillight_glass|logo_glass/.test(fullName) && !/car_glass_预制|^boli$/.test(mName)) {
+            // 3. Keep headlight/taillight outer clear lenses clear (Model S Headlight_Lens_Clear, Model 3/Y Perf/CT Glass_Lights, Model Y glass_headlight222, Porsche_Lamp_Lens_Clear)
+            if (/headlight_lens_clear|model3_2024_lamplens_clear|porsche_lamp_lens_clear|glass_lights|glass_headlight|lamp_glass|rearbumper_glass|headlight_glass|taillight_glass|logo_glass/.test(fullName) && !/car_glass_预制|^boli$/.test(mName)) {
                 return 'none';
             }
 
             // 4. Cabin Windows & Panoramic Glass (Model S/3/Y/Y L/Y Perf/Cybertruck/Porsche 911 GT3 RS)
-            if (/^boli$|^car_glass|^glass_base$|^glass_roof_panorama$|glasswindowsdark|glasstopfade|glassinteriorfade|glassfadeskybox|glasstintedfadeskybox|glassinteriortintedfade|glass_trunk_interior_fade|glassskyboxfade|glass_interior_fade|glass_interior|glass.*skybox|glasstinted|glass_tinted|glassfade|glass_rough|geodoorl2sub31mtl|geoextwindow0021mtl|model3_2024_rightglass|porsche.*window_material|windshield|windscreen|window_glass|panoram/.test(mName)) {
+            if (/^boli$|^car_glass|^glass_base$|^glass_roof_panorama$|glasswindowsdark|glasstopfade|glassinteriorfade|glassfadeskybox|glasstintedfadeskybox|glassinteriortintedfade|glass_trunk_interior_fade|glassskyboxfade|glass_interior_fade|glass_interior|glass.*skybox|glasstinted|glass_tinted|glassfade|glass_rough|geodoorl2sub31mtl|geoextwindow0021mtl|model3_2024_rightglass|porsche_cabin_glass|porsche.*window_material|windshield|windscreen|window_glass|panoram/.test(mName)) {
                 return 'glass';
             }
 
@@ -4927,6 +4963,82 @@
                         gltfScene.userData._caliperClone = cClone;
                     }
                     obj.material = gltfScene.userData._caliperClone;
+                } else if (!Array.isArray(obj.material) && /^porsche_911gt3rs.*window_material$/i.test(obj.material.name || '')) {
+                    // Porsche 911 GT3 RS Window_Geo_lodA & WindowInside_Geo_lodA carry a zero-alpha COLOR_0 attribute (a=0.00)
+                    // which makes tint invisible, and Window_Geo_lodA merges cabin glass with headlight/taillight cover lenses!
+                    const geom = obj.geometry;
+                    if (geom && geom.attributes && geom.attributes.color) {
+                        geom.deleteAttribute('color');
+                    }
+                    if (!gltfScene.userData._porscheCabinGlass) {
+                        gltfScene.userData._porscheCabinGlass = new THREE.MeshPhysicalMaterial({
+                            color: 0x111827,
+                            roughness: 0.04,
+                            metalness: 0.15,
+                            clearcoat: 1.0,
+                            clearcoatRoughness: 0.04,
+                            transparent: true,
+                            opacity: 0.42,
+                            side: THREE.DoubleSide,
+                            depthWrite: false,
+                            vertexColors: false,
+                            name: 'Porsche_Cabin_Glass'
+                        });
+                    }
+                    if (!gltfScene.userData._porscheLampLensClear) {
+                        gltfScene.userData._porscheLampLensClear = new THREE.MeshPhysicalMaterial({
+                            color: 0xffffff,
+                            roughness: 0.04,
+                            metalness: 0.08,
+                            clearcoat: 1.0,
+                            clearcoatRoughness: 0.04,
+                            transparent: true,
+                            opacity: 0.14,
+                            side: THREE.DoubleSide,
+                            depthWrite: false,
+                            vertexColors: false,
+                            name: 'Porsche_Lamp_Lens_Clear'
+                        });
+                    }
+                    if (/windowinside/i.test(nm)) {
+                        obj.material = gltfScene.userData._porscheCabinGlass;
+                    } else {
+                        const posAttr = geom && geom.attributes && geom.attributes.position;
+                        if (posAttr) {
+                            obj.updateWorldMatrix(true, false);
+                            const idxAttr = geom.index;
+                            const triCount = idxAttr ? Math.floor(idxAttr.count / 3) : Math.floor(posAttr.count / 3);
+                            const cabinIdx = [];
+                            const lensIdx = [];
+                            const vTmp = new THREE.Vector3();
+                            const minCabinY = normalizedBox.min.y + normSize.y * 0.56;
+                            const minCabinZ = normalizedBox.min.z + normSize.z * 0.14;
+                            const maxCabinZ = normalizedBox.max.z - normSize.z * 0.25;
+                            for (let t = 0; t < triCount; t++) {
+                                const i0 = idxAttr ? idxAttr.getX(t * 3) : t * 3;
+                                const i1 = idxAttr ? idxAttr.getX(t * 3 + 1) : t * 3 + 1;
+                                const i2 = idxAttr ? idxAttr.getX(t * 3 + 2) : t * 3 + 2;
+                                vTmp.set(
+                                    (posAttr.getX(i0) + posAttr.getX(i1) + posAttr.getX(i2)) / 3,
+                                    (posAttr.getY(i0) + posAttr.getY(i1) + posAttr.getY(i2)) / 3,
+                                    (posAttr.getZ(i0) + posAttr.getZ(i1) + posAttr.getZ(i2)) / 3
+                                ).applyMatrix4(obj.matrixWorld);
+                                if (vTmp.y > minCabinY && vTmp.z > minCabinZ && vTmp.z < maxCabinZ) cabinIdx.push(i0, i1, i2);
+                                else lensIdx.push(i0, i1, i2);
+                            }
+                            if (cabinIdx.length && lensIdx.length) {
+                                geom.setIndex(cabinIdx.concat(lensIdx));
+                                geom.clearGroups();
+                                geom.addGroup(0, cabinIdx.length, 0);
+                                geom.addGroup(cabinIdx.length, lensIdx.length, 1);
+                                obj.material = [gltfScene.userData._porscheCabinGlass, gltfScene.userData._porscheLampLensClear];
+                            } else {
+                                obj.material = gltfScene.userData._porscheCabinGlass;
+                            }
+                        } else {
+                            obj.material = gltfScene.userData._porscheCabinGlass;
+                        }
+                    }
                 } else if (!Array.isArray(obj.material) && /^porsche_911gt3rs.*lighta_material$/i.test(obj.material.name || '')) {
                     // Porsche 911 GT3 RS LightA combines front 4-point LED headlights (+Z) and rear taillights (-Z)
                     const geom = obj.geometry;
@@ -5063,7 +5175,7 @@
                 // Keep embedded baked floor shadows and transparent glass lenses out of the shadow map pass
                 const matNmJoin = (Array.isArray(obj.material) ? obj.material : [obj.material])
                     .map(mt => (mt && mt.name) ? mt.name : '').join(' ');
-                const skipShadow = /shadow|glass_headlight|lamp_glass|glass_lights|logo_glass|model3_2024_lamplens_clear|red_glass|window_material/i.test((obj.name || '') + ' ' + matNmJoin);
+                const skipShadow = /shadow|glass_headlight|lamp_glass|glass_lights|logo_glass|model3_2024_lamplens_clear|porsche_cabin_glass|porsche_lamp_lens_clear|red_glass|window_material/i.test((obj.name || '') + ' ' + matNmJoin);
                 obj.castShadow = !skipShadow;
                 obj.receiveShadow = true;
 
@@ -7279,7 +7391,8 @@
                 }
             } else if (activeTab === 'wheels') {
                 const porsche = isPorsche();
-                const currentWC = WHEEL_COLORS.find(wc => wc.id === config.wheelColor) || WHEEL_COLORS[0];
+                const availWC = getAvailableWheelColors();
+                const currentWC = availWC.find(wc => wc.id === config.wheelColor) || availWC[0];
                 const calList = getActiveCaliperList();
                 const accentBorder = porsche ? 'bg-amber-500/15 border-amber-400 text-white' : 'bg-sky-500/15 border-sky-400 text-white';
                 const accentText = porsche ? 'text-amber-300' : 'text-sky-400';
@@ -7287,12 +7400,12 @@
                     <div>
                         <div class="flex items-center justify-between mb-2">
                             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Wheel Color</h2>
-                            <span class="text-xs font-semibold ${accentText}">${currentWC.name}${currentWC.price ? ' (+' + formatMoney(currentWC.price) + ')' : ''}</span>
+                            <span class="text-xs font-semibold ${accentText}">${currentWC.fullName || currentWC.name}${currentWC.price ? ' (+' + formatMoney(currentWC.price) + ')' : ''}</span>
                         </div>
-                        <div class="grid grid-cols-5 gap-1.5">
-                            ${WHEEL_COLORS.map(wc => `
+                        <div class="grid ${porsche ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-5'} gap-1.5">
+                            ${availWC.map(wc => `
                                 <button type="button" onclick="window.updateConfig({ wheelColor: '${wc.id}' })"
-                                    aria-label="Wheel color ${wc.name}" aria-pressed="${config.wheelColor === wc.id}"
+                                    aria-label="Wheel color ${wc.fullName || wc.name}" aria-pressed="${config.wheelColor === wc.id}"
                                     class="game-btn touch-target flex flex-col items-center justify-center p-2 rounded-xl border transition ${config.wheelColor === wc.id ? accentBorder : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'}">
                                     <span class="w-6 h-6 rounded-full border border-white/35 mb-1 shadow-inner" style="background: ${wc.swatch};" aria-hidden="true"></span>
                                     <span class="text-[10px] font-bold truncate w-full text-center">${wc.name}</span>
@@ -7602,7 +7715,7 @@
             if (modelId === 'cybertruck' && config.model !== 'cybertruck') {
                 patch.paint = 'steel';
                 patch.wheels = 'cyber';
-                if (wasPorsche) { patch.wrap = 'none'; patch.calipers = 'red'; }
+                if (wasPorsche) { patch.wrap = 'none'; patch.calipers = 'red'; if (config.wheelColor === 'pyro_red') patch.wheelColor = 'stock'; }
             } else if (modelId === 'porsche911' && config.model !== 'porsche911') {
                 patch.paint = 'p_white';
                 patch.wrap = 'none';
@@ -7612,6 +7725,7 @@
                 if (!PAINTS.some(p => p.id === config.paint)) patch.paint = 'red';
                 if (!WRAPS.some(w => w.id === config.wrap)) patch.wrap = 'none';
                 if (!CALIPERS.some(c => c.id === config.calipers)) patch.calipers = 'red';
+                if (config.wheelColor === 'pyro_red') patch.wheelColor = 'stock';
             }
             updateConfig(patch);
             if (activeCamPreset === 'interior') setCameraPreset('interior');
@@ -7939,7 +8053,7 @@
                 steering: pick(STEERING_OPTIONS).id,
                 ambientLight: pick(randIsPorsche ? PORSCHE_AMBIENT_LIGHTS : AMBIENT_LIGHTS).id,
                 wheels: pick(WHEELS).id,
-                wheelColor: pick(WHEEL_COLORS).id,
+                wheelColor: pick(getAvailableWheelColors({ model: randModel })).id,
                 calipers: pick(randIsPorsche ? PORSCHE_CALIPERS : CALIPERS).id,
                 tint: pick(TINTS).id,
                 spoiler: Math.random() > 0.4,
@@ -8150,6 +8264,7 @@
                 if (q.get('paint') && allPaints.some(p => p.id === q.get('paint'))) config.paint = q.get('paint');
                 if (q.get('wrap') && allWraps.some(w => w.id === q.get('wrap'))) config.wrap = q.get('wrap');
                 if (q.get('finish') && FINISHES.some(f => f.id === q.get('finish'))) config.finish = q.get('finish');
+                if (q.get('tint') && TINTS.some(t => t.id === q.get('tint'))) config.tint = q.get('tint');
                 if (q.get('interior') && INTERIOR_COLORS.some(i => i.id === q.get('interior'))) config.interiorColor = q.get('interior');
                 if (q.get('trim') && INTERIOR_TRIMS.some(t => t.id === q.get('trim'))) config.interiorTrim = q.get('trim');
                 if (q.get('steering') && STEERING_OPTIONS.some(s => s.id === q.get('steering'))) config.steering = q.get('steering');
