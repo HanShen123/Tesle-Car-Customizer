@@ -653,7 +653,7 @@
                     <div class="rounded-xl bg-white/5 border border-white/10 px-2 py-1 sm:px-2.5 sm:py-1.5 text-center">
                         <div id="stat-range" class="font-telemetry text-xs sm:text-sm font-bold text-emerald-400">647 km
                         </div>
-                        <div class="text-[10px] text-slate-300">Est. Range</div>
+                        <div id="stat-range-label" class="text-[10px] text-slate-300">Est. Range</div>
                     </div>
                 </div>
             </div>
@@ -1100,6 +1100,90 @@
             { id: 'cyber', name: '20" Cyber Armored', price: 3500, rangeMod: -24, rimHex: '#252a34', desc: 'Heavy-duty polygonal off-road wheels' }
         ];
 
+        // Universal Wheel Finish Colors (Available on ALL 5 Vehicles / ALL 9 .GLB Models)
+        const WHEEL_COLORS = [
+            { id: 'stock', name: 'Stock', hex: '#64748b', metalness: 0.72, roughness: 0.26, clearcoat: 0.35, price: 0, swatch: 'conic-gradient(from 45deg, #94a3b8, #334155, #e2e8f0, #1e293b, #94a3b8)' },
+            { id: 'white', name: 'White', hex: '#f4f7fb', metalness: 0.12, roughness: 0.16, clearcoat: 0.85, price: 600, swatch: 'radial-gradient(circle at 30% 30%, #ffffff, #cbd5e1 140%)' },
+            { id: 'silver', name: 'Silver', hex: '#e2e8f0', metalness: 0.58, roughness: 0.18, clearcoat: 0.55, price: 600, swatch: 'radial-gradient(circle at 30% 30%, #f8fafc, #94a3b8 140%)' },
+            { id: 'gold', name: 'Gold', hex: '#e0ae3f', metalness: 0.74, roughness: 0.22, clearcoat: 0.48, price: 1200, swatch: 'radial-gradient(circle at 30% 30%, #fde68a, #b47b1e 145%)' },
+            { id: 'black', name: 'Black', hex: '#141820', metalness: 0.42, roughness: 0.28, clearcoat: 0.45, price: 800, swatch: 'radial-gradient(circle at 30% 30%, #374151, #090b10 140%)' }
+        ];
+
+        // Authentic Porsche 911 GT3 RS (992.1) Exclusive Catalogs
+        const PORSCHE_PAINTS = [
+            // Standard & Special Colors
+            { id: 'p_white', name: 'Carrara White', hex: '#f1f4f8', metalness: 0.24, roughness: 0.13, price: 0, group: 'special' },
+            { id: 'p_black', name: 'Jet Black Metallic', hex: '#111419', metalness: 0.50, roughness: 0.12, price: 0, group: 'special' },
+            { id: 'p_gt_silver', name: 'GT Silver Metallic', hex: '#b6bec8', metalness: 0.88, roughness: 0.16, price: 3270, group: 'special' },
+            { id: 'p_arctic_grey', name: 'Arctic Grey', hex: '#7a8694', metalness: 0.32, roughness: 0.15, price: 4220, group: 'special' },
+            { id: 'p_ice_grey', name: 'Ice Grey Metallic', hex: '#d9dfe6', metalness: 0.72, roughness: 0.14, price: 4220, group: 'special' },
+            { id: 'p_guards_red', name: 'Guards Red', hex: '#cc1622', metalness: 0.34, roughness: 0.13, price: 4220, group: 'special' },
+            { id: 'p_racing_yellow', name: 'Racing Yellow', hex: '#f5c518', metalness: 0.28, roughness: 0.13, price: 4220, group: 'special' },
+            { id: 'p_shark_blue', name: 'Shark Blue', hex: '#1c6fd5', metalness: 0.36, roughness: 0.13, price: 4220, group: 'special' },
+            // Paint to Sample (PTS)
+            { id: 'p_python_green', name: 'Python Green (PTS)', hex: '#148a3e', metalness: 0.36, roughness: 0.14, price: 14190, group: 'pts' },
+            { id: 'p_ruby_star', name: 'Ruby Star Neo (PTS)', hex: '#c7246f', metalness: 0.32, roughness: 0.14, price: 14190, group: 'pts' },
+            { id: 'p_miami_blue', name: 'Miami Blue (PTS)', hex: '#18a4c7', metalness: 0.34, roughness: 0.13, price: 14190, group: 'pts' },
+            { id: 'p_mint_green', name: 'Mint Green (PTS)', hex: '#6ee0b8', metalness: 0.28, roughness: 0.14, price: 14190, group: 'pts' },
+            { id: 'p_signal_orange', name: 'Signal Orange (PTS)', hex: '#f25c19', metalness: 0.30, roughness: 0.13, price: 14190, group: 'pts' },
+            { id: 'p_viola', name: 'Viola Metallic (PTS)', hex: '#583270', metalness: 0.78, roughness: 0.16, price: 14190, group: 'pts' },
+            { id: 'p_oak_green', name: 'Oak Green Metallic (PTS)', hex: '#1e4631', metalness: 0.76, roughness: 0.16, price: 14190, group: 'pts' }
+        ];
+
+        const PORSCHE_WRAPS = [
+            { id: 'none', name: 'Factory Paint', desc: 'Clean Stuttgart paint finish', price: 0, group: 'porsche', preview: 'linear-gradient(135deg, #334155, #0f172a)' },
+            { id: 'p_weissach_carbon', name: 'Weissach Carbon Hood & Roof', desc: 'Exposed carbon hood & roof panel', price: 4800, group: 'porsche', preview: 'linear-gradient(90deg, #e2e8f0 24%, #181c24 24%, #272e3a 76%, #e2e8f0 76%)' },
+            { id: 'p_gt3rs_black', name: 'GT3 RS Script — Black', desc: 'Satin black side script & rocker', price: 2400, group: 'porsche', useSideUV: true, preview: 'linear-gradient(180deg, #f1f5f9 62%, #111827 62%, #111827 84%, #f1f5f9 84%)' },
+            { id: 'p_gt3rs_red', name: 'GT3 RS Script — Pyro Red', desc: 'Pyro Red motorsport side script', price: 2800, group: 'porsche', useSideUV: true, preview: 'linear-gradient(180deg, #f1f5f9 62%, #dc2626 62%, #dc2626 84%, #f1f5f9 84%)' },
+            { id: 'p_gt3rs_green', name: 'GT3 RS Script — Python', desc: 'Python Green Tribute side script', price: 2800, group: 'porsche', useSideUV: true, preview: 'linear-gradient(180deg, #f1f5f9 62%, #15803d 62%, #15803d 84%, #f1f5f9 84%)' },
+            { id: 'p_martini', name: 'Martini Racing Heritage', desc: 'Iconic navy, cyan & crimson stripes', price: 5200, group: 'porsche', preview: 'linear-gradient(90deg, #f8fafc 24%, #1e3a8a 24%, #1e3a8a 36%, #38bdf8 36%, #38bdf8 44%, #dc2626 44%, #dc2626 56%, #38bdf8 56%, #38bdf8 64%, #1e3a8a 64%, #1e3a8a 76%, #f8fafc 76%)' },
+            { id: 'p_gulf', name: 'Gulf Racing Heritage', desc: 'Powder blue & racing marigold stripe', price: 5400, group: 'porsche', metalness: 0.34, roughness: 0.14, preview: 'linear-gradient(90deg, #7cc6e8 34%, #0f172a 34%, #0f172a 37%, #f97316 37%, #f97316 63%, #0f172a 63%, #0f172a 66%, #7cc6e8 66%)' },
+            { id: 'p_pink_pig', name: 'Pink Pig (917/20)', desc: 'Le Mans blush pink motorsport cuts', price: 4600, group: 'porsche', metalness: 0.22, roughness: 0.24, preview: 'repeating-linear-gradient(135deg, #f5a6bc 0 12px, #e11d48 12px 14px, #f5a6bc 14px 26px)' }
+        ];
+
+        const PORSCHE_CAGES = [
+            { id: 'python_green', name: 'Python Green', hex: '#14a44d', price: 0 },
+            { id: 'guards_red', name: 'Guards Red', hex: '#dc2626', price: 950 },
+            { id: 'racing_yellow', name: 'Racing Yellow', hex: '#facc15', price: 950 },
+            { id: 'shark_blue', name: 'Shark Blue', hex: '#2563eb', price: 950 },
+            { id: 'gt_silver', name: 'GT Silver', hex: '#cbd5e1', price: 800 },
+            { id: 'titanium_black', name: 'Titanium Black', hex: '#222732', price: 1200 }
+        ];
+
+        const PORSCHE_SEATS = [
+            { id: 'carbon_bucket', name: 'Full Carbon Bucket Seats', desc: 'CFRP shells with black Race-Tex inserts', price: 0 },
+            { id: 'bodyform_3d', name: '3D-Printed Bodyform Buckets', desc: 'Track lattice padding • weight saving', price: 3200 },
+            { id: 'sport_plus', name: 'Adaptive Sport Seats Plus', desc: '18-way bolstered leather comfort spec', price: 0 }
+        ];
+
+        const PORSCHE_TRIMS = [
+            { id: 'weissach_carbon', name: 'Weissach Matte Carbon + Race-Tex', desc: 'Satin CFRP weave & GT Sport Race-Tex wheel', hex: '#1e2430', price: 0 },
+            { id: 'gloss_carbon', name: 'High-Gloss Carbon + Paddles', desc: 'Clearcoat carbon weave & GT3 R shift paddles', hex: '#11151d', price: 2400 },
+            { id: 'brushed_alu', name: 'Black Brushed Aluminum', desc: 'Anodized aluminum dash & leather GT wheel', hex: '#475569', price: 1100 }
+        ];
+
+        const PORSCHE_WHEELS = [
+            { id: 'forged_alu', name: '20"/21" GT3 RS Forged Aluminum', desc: 'Staggered center-lock track alloys', price: 0, zeroMod: 0 },
+            { id: 'forged_mag', name: '20"/21" GT3 RS Forged Magnesium', desc: 'Ultra-lightweight Weissach center-lock (-8 kg)', price: 13000, zeroMod: -0.06 }
+        ];
+
+        const PORSCHE_CALIPERS = [
+            { id: 'red', name: 'Cast-Iron — Guards Red', hex: '#dc1e26', price: 0 },
+            { id: 'yellow', name: 'PCCB Ceramic — Racing Yellow', hex: '#eab308', price: 9210 },
+            { id: 'black', name: 'PCCB Ceramic — Gloss Black', hex: '#14171f', price: 10110 },
+            { id: 'green', name: 'Exclusive — Python Green', hex: '#16a34a', price: 1200 },
+            { id: 'cyan', name: 'Exclusive — Shark Blue', hex: '#1d76e2', price: 1200 }
+        ];
+
+        const PORSCHE_AMBIENT_LIGHTS = [
+            { id: 'none', name: 'Off', hex: '#000000', price: 0 },
+            { id: 'white', name: 'Ice White', hex: '#f1f5f9', price: 0 },
+            { id: 'red', name: 'Guards Red', hex: '#ef4444', price: 400 },
+            { id: 'amber', name: 'Racing Yellow', hex: '#facc15', price: 400 },
+            { id: 'cyan', name: 'Shark Blue', hex: '#3b82f6', price: 400 },
+            { id: 'emerald', name: 'Python Green', hex: '#22c55e', price: 400 }
+        ];
+
         const CALIPERS = [
             { id: 'silver', name: 'Standard Alloy', hex: '#94a3b8', price: 0 },
             { id: 'red', name: 'Performance Red', hex: '#ef4444', price: 600 },
@@ -1245,13 +1329,19 @@
             steering: 'yoke',
             ambientLight: 'cyan',
             wheels: 'uberturbine',
+            wheelColor: 'stock',
             calipers: 'red',
             tint: 'clear',
             spoiler: true,
             suspension: 'standard',
             underglow: 'none',
             headlights: true,
-            env: 'white_studio'
+            env: 'white_studio',
+            // Porsche 911 GT3 RS (992.1) Exclusive State
+            porscheCage: 'python_green',
+            porscheSeats: 'carbon_bucket',
+            porscheTrim: 'weissach_carbon',
+            porscheWheels: 'forged_alu'
         };
 
         let config = { ...defaultState };
@@ -1397,6 +1487,32 @@
             } catch (e) { }
         }
 
+        function isPorsche(cfg = config) {
+            return cfg.model === 'porsche911';
+        }
+
+        function getActivePaintList(cfg = config) {
+            return isPorsche(cfg) ? PORSCHE_PAINTS : PAINTS;
+        }
+
+        function getActiveWrapList(cfg = config) {
+            return isPorsche(cfg) ? PORSCHE_WRAPS : WRAPS;
+        }
+
+        function getActiveCaliperList(cfg = config) {
+            return isPorsche(cfg) ? PORSCHE_CALIPERS : CALIPERS;
+        }
+
+        function getActivePaintObj(cfg = config) {
+            const list = getActivePaintList(cfg);
+            return list.find(p => p.id === cfg.paint) || PAINTS.find(p => p.id === cfg.paint) || PORSCHE_PAINTS.find(p => p.id === cfg.paint) || list[0];
+        }
+
+        function getActiveWrapObj(cfg = config) {
+            const list = getActiveWrapList(cfg);
+            return list.find(w => w.id === cfg.wrap) || WRAPS.find(w => w.id === cfg.wrap) || PORSCHE_WRAPS.find(w => w.id === cfg.wrap) || list[0];
+        }
+
         function isLWB(cfg = config) {
             const m = MODELS[cfg.model];
             return !!(cfg.longWheelbase && !cfg.performance && m && m.lwbGlbPaths && m.lwbGlbPaths.length);
@@ -1411,44 +1527,59 @@
 
         function computeStats(cfg = config) {
             const m = MODELS[cfg.model];
-            const paintObj = PAINTS.find(p => p.id === cfg.paint) || PAINTS[0];
+            const porsche = isPorsche(cfg);
+            const paintObj = getActivePaintObj(cfg);
             const finishObj = FINISHES.find(f => f.id === cfg.finish) || FINISHES[0];
-            const wrapObj = WRAPS.find(w => w.id === cfg.wrap) || WRAPS[0];
-            const intColObj = INTERIOR_COLORS.find(i => i.id === cfg.interiorColor) || INTERIOR_COLORS[0];
-            const intTrimObj = INTERIOR_TRIMS.find(t => t.id === cfg.interiorTrim) || INTERIOR_TRIMS[0];
-            const steerObj = STEERING_OPTIONS.find(s => s.id === cfg.steering) || STEERING_OPTIONS[0];
-            const ambObj = AMBIENT_LIGHTS.find(a => a.id === cfg.ambientLight) || AMBIENT_LIGHTS[0];
-            const wheelObj = WHEELS.find(w => w.id === cfg.wheels) || WHEELS[0];
-            const calObj = CALIPERS.find(c => c.id === cfg.calipers) || CALIPERS[0];
+            const wrapObj = getActiveWrapObj(cfg);
+            const wheelColObj = WHEEL_COLORS.find(wc => wc.id === cfg.wheelColor) || WHEEL_COLORS[0];
+            const calList = getActiveCaliperList(cfg);
+            const calObj = calList.find(c => c.id === cfg.calipers) || calList[0];
             const tintObj = TINTS.find(t => t.id === cfg.tint) || TINTS[0];
             const suspObj = SUSPENSIONS.find(s => s.id === cfg.suspension) || SUSPENSIONS[0];
             const glowObj = UNDERGLOWS.find(g => g.id === cfg.underglow) || UNDERGLOWS[0];
+            const ambList = porsche ? PORSCHE_AMBIENT_LIGHTS : AMBIENT_LIGHTS;
+            const ambObj = ambList.find(a => a.id === cfg.ambientLight) || ambList[0];
 
             const lwb = isLWB(cfg);
-            const price = m.basePrice
+            let price = m.basePrice
                 + (cfg.performance ? m.plaidPrice : (lwb ? (m.lwbPrice || 0) : 0))
                 + paintObj.price
                 + finishObj.price
                 + wrapObj.price
-                + intColObj.price
-                + intTrimObj.price
-                + steerObj.price
                 + ambObj.price
-                + wheelObj.price
+                + wheelColObj.price
                 + calObj.price
                 + tintObj.price
                 + suspObj.price
-                + glowObj.price
-                + (cfg.spoiler ? 1500 : 0);
+                + glowObj.price;
 
             let zeroToHundred = cfg.performance ? m.plaid0100 : (lwb ? m.lwb0100 : m.base0100);
+            let range = (cfg.performance ? m.plaidRange : (lwb ? m.lwbRange : m.baseRange));
+            let downforce = 0;
+
+            if (porsche) {
+                const cageObj = PORSCHE_CAGES.find(c => c.id === cfg.porscheCage) || PORSCHE_CAGES[0];
+                const seatObj = PORSCHE_SEATS.find(s => s.id === cfg.porscheSeats) || PORSCHE_SEATS[0];
+                const pTrimObj = PORSCHE_TRIMS.find(t => t.id === cfg.porscheTrim) || PORSCHE_TRIMS[0];
+                const pWheelObj = PORSCHE_WHEELS.find(w => w.id === cfg.porscheWheels) || PORSCHE_WHEELS[0];
+                price += cageObj.price + seatObj.price + pTrimObj.price + pWheelObj.price + (cfg.spoiler ? 4500 : 0);
+                if (pWheelObj.zeroMod) zeroToHundred = Math.max(2.70, +(zeroToHundred + pWheelObj.zeroMod).toFixed(2));
+                downforce = (cfg.spoiler ? 860 : 680) + (cfg.performance ? 40 : 0) + (cfg.suspension === 'lowered' ? 25 : 0);
+            } else {
+                const intColObj = INTERIOR_COLORS.find(i => i.id === cfg.interiorColor) || INTERIOR_COLORS[0];
+                const intTrimObj = INTERIOR_TRIMS.find(t => t.id === cfg.interiorTrim) || INTERIOR_TRIMS[0];
+                const steerObj = STEERING_OPTIONS.find(s => s.id === cfg.steering) || STEERING_OPTIONS[0];
+                const wheelObj = WHEELS.find(w => w.id === cfg.wheels) || WHEELS[0];
+                price += intColObj.price + intTrimObj.price + steerObj.price + wheelObj.price + (cfg.spoiler ? 1500 : 0);
+                range += wheelObj.rangeMod;
+            }
+
             if (cfg.suspension === 'lowered') zeroToHundred = Math.max(1.95, +(zeroToHundred - 0.08).toFixed(2));
             if (cfg.spoiler) zeroToHundred = Math.max(1.95, +(zeroToHundred - 0.04).toFixed(2));
 
             const topSpeed = (cfg.performance ? m.plaidSpeed : (lwb ? m.lwbSpeed : m.baseSpeed)) + suspObj.speedMod + (cfg.spoiler ? 6 : 0);
-            const range = (cfg.performance ? m.plaidRange : (lwb ? m.lwbRange : m.baseRange)) + wheelObj.rangeMod;
 
-            return { price, zeroToHundred, topSpeed, range };
+            return { price, zeroToHundred, topSpeed, range, downforce };
         }
 
         // --- 3. PROCEDURAL AUDIO ENGINE (Tone.js) ---
@@ -1521,7 +1652,7 @@
         function createWrapTextures(wrapId, baseHex) {
             if (wrapId === 'none') return { map: null, bumpMap: null, emissiveMap: null };
 
-            const size = wrapId === 'hello_kitty' ? 2048 : 1024;
+            const size = (wrapId === 'hello_kitty' || /^p_gt3rs_/i.test(wrapId)) ? 2048 : 1024;
             const canvas = document.createElement('canvas');
             canvas.width = size;
             canvas.height = size;
@@ -2036,6 +2167,101 @@
 
                 drawSideLivery(true);
                 drawSideLivery(false);
+            } else if (wrapId === 'p_weissach_carbon') {
+                // Authentic 992.1 Weissach Package: base paint on flanks + exposed carbon fiber weave down hood, roof & rear deck
+                ctx.fillStyle = baseHex;
+                ctx.fillRect(0, 0, size, size);
+                const bandX = Math.round(size * 0.25);
+                const bandW = Math.round(size * 0.50);
+                ctx.fillStyle = '#14171f';
+                ctx.fillRect(bandX, 0, bandW, size);
+                for (let y = 0; y < size; y += 8) {
+                    for (let x = bandX; x < bandX + bandW; x += 8) {
+                        const odd = ((x / 8 + y / 8) % 2) === 0;
+                        ctx.fillStyle = odd ? '#262d3a' : '#101319';
+                        ctx.fillRect(x, y, 7, 7);
+                    }
+                }
+                // Crisp Weissach pinstripe edge along carbon hood & roof borders
+                ctx.fillStyle = 'rgba(255,255,255,0.22)';
+                ctx.fillRect(bandX - 3, 0, 3, size);
+                ctx.fillRect(bandX + bandW, 0, 3, size);
+            } else if (wrapId === 'p_gt3rs_black' || wrapId === 'p_gt3rs_red' || wrapId === 'p_gt3rs_green') {
+                // Porsche Motorsport "GT3 RS" horizontal door script & lower rocker stripe over user's chosen Porsche paint
+                ctx.fillStyle = baseHex;
+                ctx.fillRect(0, 0, size, size);
+                const accent = wrapId === 'p_gt3rs_red' ? '#dc2626' : (wrapId === 'p_gt3rs_green' ? '#15803d' : '#11151d');
+                const drawPorSide = (isDriverSide) => {
+                    ctx.save();
+                    if (isDriverSide) {
+                        // Driver (+X) flank: viewer's RIGHT = rear (-v), viewer's DOWN = rocker (+u); pure det=+1 rotation
+                        ctx.transform(0, -1, 1, 0, size * 0.78, size * 0.50);
+                    } else {
+                        // Passenger (-X) flank: viewer's RIGHT = front (+v), viewer's DOWN = rocker (-u); pure det=+1 rotation
+                        ctx.transform(0, 1, -1, 0, size * 0.22, size * 0.50);
+                    }
+
+                    // Classic Porsche GT3 RS lower door motorsport stripes
+                    ctx.fillStyle = accent;
+                    ctx.fillRect(-380, 92, 760, 22);
+                    ctx.fillRect(-380, 122, 760, 9);
+
+                    // Crisp upright horizontal "GT3 RS" motorsport side script centered on lower door
+                    ctx.font = 'italic 900 94px "Orbitron", "Inter", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = accent;
+                    ctx.fillText('GT3 RS', 0, 36);
+                    ctx.restore();
+                };
+                drawPorSide(true);
+                drawPorSide(false);
+            } else if (wrapId === 'p_martini') {
+                // Iconic Porsche Martini Racing Heritage livery (over base paint, classic on Carrara White or GT Silver)
+                ctx.fillStyle = baseHex;
+                ctx.fillRect(0, 0, size, size);
+                const cx = size / 2;
+                ctx.fillStyle = '#1b367d'; // Navy outer
+                ctx.fillRect(cx - 170, 0, 62, size);
+                ctx.fillRect(cx + 108, 0, 62, size);
+                ctx.fillStyle = '#38bdf8'; // Light cyan mid
+                ctx.fillRect(cx - 104, 0, 42, size);
+                ctx.fillRect(cx + 62, 0, 42, size);
+                ctx.fillStyle = '#dc2626'; // Martini red center
+                ctx.fillRect(cx - 56, 0, 112, size);
+            } else if (wrapId === 'p_gulf') {
+                // Classic Porsche Gulf Racing Heritage (Powder Blue + Marigold Orange center stripe + black pinstripes)
+                ctx.fillStyle = '#7ec4e6';
+                ctx.fillRect(0, 0, size, size);
+                const cx = size / 2;
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(cx - 142, 0, 12, size);
+                ctx.fillRect(cx + 130, 0, 12, size);
+                ctx.fillStyle = '#f97316';
+                ctx.fillRect(cx - 130, 0, 260, size);
+            } else if (wrapId === 'p_pink_pig') {
+                // Legendary Porsche 917/20 "Pink Pig" Le Mans Motorsport Livery
+                ctx.fillStyle = '#f5a3b9';
+                ctx.fillRect(0, 0, size, size);
+                ctx.strokeStyle = '#c81e4a';
+                ctx.lineWidth = 6;
+                ctx.setLineDash([22, 14]);
+                // Longitudinal & transverse butcher-chart motorsport cut lines
+                ctx.beginPath();
+                ctx.moveTo(size * 0.28, 0); ctx.lineTo(size * 0.28, size);
+                ctx.moveTo(size * 0.72, 0); ctx.lineTo(size * 0.72, size);
+                ctx.moveTo(0, size * 0.30); ctx.lineTo(size, size * 0.30);
+                ctx.moveTo(0, size * 0.68); ctx.lineTo(size, size * 0.68);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                // Classic #23 Le Mans roundel on hood/roof center
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath(); ctx.arc(size * 0.5, size * 0.48, 86, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#c81e4a'; ctx.lineWidth = 6; ctx.stroke();
+                ctx.fillStyle = '#111827';
+                ctx.font = '900 84px "Inter", sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('23', size * 0.5, size * 0.485);
             }
 
             const map = new THREE.CanvasTexture(canvas);
@@ -2746,9 +2972,9 @@
             const mName = (matName || '').toLowerCase();
             const fullName = (mName + ' ' + (meshNamesJoined || '')).toLowerCase();
 
-            // 0. Never touch baked floor shadows, hidden studio variants, or rubber tires
+            // 0. Never touch baked floor shadows, hidden studio variants, or rubber tires (incl. 2023 Model S Car_Wheel_预制 which is tires & brake discs!)
             if (/shadow|hidden|inactive/.test(mName)) return 'none';
-            if (/^tires?$|premium_tire|rubber|sidewall|tread/.test(mName)) return 'none';
+            if (/^tires?$|premium_tire|rubber|sidewall|tread|car_wheel/.test(mName)) return 'none';
 
             // 1. Direct glTF extras detection (Godot / official-style Model 3, Model Y Perf & Cybertruck)
             if (mat && mat.userData && (mat.userData.studio_paint || (mat.userData.godot && mat.userData.godot.kind === 'car_paint'))) {
@@ -2776,8 +3002,12 @@
             // 6. Brake Calipers (Model S "Car_kq", isolated "Brakes_Caliper" on Model 3, Model S 2020, Model Y L, Model Y Perf & Porsche 911 GT3 RS "Calliper")
             if (/caliper|calliper|^car_kq$|brake_cal|brembo/.test(mName)) return 'caliper';
 
-            // 7. Wheel Rims (Model 3 Wishbone_20 / 2024 Georimblurlfsub021Mtl, Model S 2020 Tempest_Sonic_Silver, Model Y L Machina, Model Y Perf Arachnid_V2_21, Cybertruck Premium_Wheel, Model Y Material_111)
-            if (/^material_111$|^georimblurlfsub021mtl$|tempest|arachnid|machina|premium_wheel|rim|alloy|spoke|hubcap|aero_cover|uberturbine|wheel_metal|wishbone/.test(mName) && !/steer/.test(mName)) return 'rim';
+            // 7. Wheel Rims (All 9 GLB Models — word-boundary \brim so "Trim" / "Exterior Chrome Trim" is NEVER matched!)
+            if (/^material_111$|^material_2125767099$|^georimblurlfsub021mtl$|models_plaid_rim|3dwheel1g_material|tempest|arachnid|machina|premium_wheel|\brims?\b|wheel_rim|alloy|spoke|hubcap|aero_cover|uberturbine|wheel_metal|wishbone/.test(mName) && !/steer/.test(mName)) return 'rim';
+
+            // 7b. Porsche 911 GT3 RS Interior Roll Cage Atlas & Weissach Exposed Carbon
+            if (/porsche.*interiorb_material/.test(mName)) return 'porscheInterior';
+            if (/porsche.*carbon1m?_material/.test(mName)) return 'porscheCarbon';
 
             // 8. Interior Seats (Model S M_Leather, Model 3 Interior Seats White / 2024 Model3_2024_Interior_Seats, Model Y Perf White Seats, Cybertruck Seats / PUR_Seats)
             if ((/^seats$|^pur_seats$|white seats|interior seats|model3_2024_interior_seats|^m_leather$|seatback_leather|upholster|cabin_seat|leather_seat/.test(mName)) && !/plastic|belt|pvc|paint/.test(mName)) {
@@ -2857,21 +3087,137 @@
             activeWrapTextures = [];
         }
 
+        // Cached Canvas Recoloring Helpers (Universal Wheel Colors + Porsche 3D Roll Cage)
+        const recoloredTexCache = new Map();
+
+        function createRecoloredRimTexture(origMap, wheelColorObj, isPorscheAtlas) {
+            if (!origMap || !origMap.image || !wheelColorObj || wheelColorObj.id === 'stock') return origMap;
+            const cacheKey = `rim_${origMap.uuid}_${wheelColorObj.id}_${isPorscheAtlas ? 'p' : 't'}`;
+            if (recoloredTexCache.has(cacheKey)) return recoloredTexCache.get(cacheKey);
+            const img = origMap.image;
+            const w = img.naturalWidth || img.videoWidth || img.width;
+            const h = img.naturalHeight || img.videoHeight || img.height;
+            if (!w || !h) return origMap;
+
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            try {
+                const imgData = ctx.getImageData(0, 0, w, h);
+                const d = imgData.data;
+                const tgt = new THREE.Color(wheelColorObj.hex);
+                const tr = Math.round(tgt.r * 255);
+                const tg = Math.round(tgt.g * 255);
+                const tb = Math.round(tgt.b * 255);
+
+                if (isPorscheAtlas) {
+                    // Porsche Wheel1G.png keeps Michelin tire, drilled disc & RS center-lock text grayscale; ONLY the green swatch colors the forged spokes!
+                    for (let i = 0; i < d.length; i += 4) {
+                        const r = d[i], g = d[i + 1], b = d[i + 2];
+                        if (g > r + 24 && g > b + 18) {
+                            d[i] = tr;
+                            d[i + 1] = tg;
+                            d[i + 2] = tb;
+                        }
+                    }
+                } else {
+                    // Textured Tesle rims (Car_Wheel, Tempest, Wishbone_20, Premium_Wheel): normalize luminance so White/Silver/Gold pop cleanly while preserving metallic/bolt shading!
+                    const isDarkTarget = wheelColorObj.id === 'black';
+                    for (let i = 0; i < d.length; i += 4) {
+                        const r = d[i], g = d[i + 1], b = d[i + 2];
+                        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+                        // Map source brightness into a bright shade curve so even dark rims (Cybertruck/Model S) turn vivid White, Silver or Gold
+                        const shade = isDarkTarget
+                            ? (0.45 + Math.min(1, lum * 1.4) * 0.70)
+                            : (0.86 + Math.pow(Math.min(1, lum * 1.65), 0.45) * 0.18);
+                        d[i] = Math.min(255, Math.round(tr * shade));
+                        d[i + 1] = Math.min(255, Math.round(tg * shade));
+                        d[i + 2] = Math.min(255, Math.round(tb * shade));
+                    }
+                }
+                ctx.putImageData(imgData, 0, 0);
+                const tex = new THREE.CanvasTexture(c);
+                tex.colorSpace = origMap.colorSpace || THREE.SRGBColorSpace;
+                tex.flipY = origMap.flipY;
+                tex.wrapS = origMap.wrapS;
+                tex.wrapT = origMap.wrapT;
+                tex.anisotropy = Math.min(8, origMap.anisotropy || 4);
+                tex.needsUpdate = true;
+                recoloredTexCache.set(cacheKey, tex);
+                return tex;
+            } catch (e) {
+                return origMap;
+            }
+        }
+
+        function createRecoloredPorscheInteriorTexture(origMap, cageObj) {
+            if (!origMap || !origMap.image || !cageObj || cageObj.id === 'python_green') return origMap;
+            const cacheKey = `pcage_${origMap.uuid}_${cageObj.id}`;
+            if (recoloredTexCache.has(cacheKey)) return recoloredTexCache.get(cacheKey);
+            const img = origMap.image;
+            const w = img.naturalWidth || img.videoWidth || img.width;
+            const h = img.naturalHeight || img.videoHeight || img.height;
+            if (!w || !h) return origMap;
+
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            try {
+                const imgData = ctx.getImageData(0, 0, w, h);
+                const d = imgData.data;
+                const tgt = new THREE.Color(cageObj.hex);
+                const tr = Math.round(tgt.r * 255);
+                const tg = Math.round(tgt.g * 255);
+                const tb = Math.round(tgt.b * 255);
+                // Recolor ONLY the bright Python-Green Clubsport roll cage & seat trim accent strip in InteriorB_Material.png
+                for (let i = 0; i < d.length; i += 4) {
+                    const r = d[i], g = d[i + 1], b = d[i + 2];
+                    if (g > r + 45 && g > b + 45 && g > 95) {
+                        const shade = Math.min(1.08, g / 215);
+                        d[i] = Math.min(255, Math.round(tr * shade));
+                        d[i + 1] = Math.min(255, Math.round(tg * shade));
+                        d[i + 2] = Math.min(255, Math.round(tb * shade));
+                    }
+                }
+                ctx.putImageData(imgData, 0, 0);
+                const tex = new THREE.CanvasTexture(c);
+                tex.colorSpace = origMap.colorSpace || THREE.SRGBColorSpace;
+                tex.flipY = origMap.flipY;
+                tex.wrapS = origMap.wrapS;
+                tex.wrapT = origMap.wrapT;
+                tex.anisotropy = Math.min(8, origMap.anisotropy || 4);
+                tex.needsUpdate = true;
+                recoloredTexCache.set(cacheKey, tex);
+                return tex;
+            } catch (e) {
+                return origMap;
+            }
+        }
+
         function applyCustomizationsToGLB() {
             if (activeMeshMode !== 'glb' || !carRoot) return;
             clearActiveWrapTextures();
 
             const m = MODELS[config.model];
-            const paintObj = PAINTS.find(p => p.id === config.paint) || PAINTS[0];
+            const porsche = isPorsche(config);
+            const paintObj = getActivePaintObj(config);
             const finishObj = FINISHES.find(f => f.id === config.finish) || FINISHES[0];
-            const wrapObj = WRAPS.find(w => w.id === config.wrap) || WRAPS[0];
+            const wrapObj = getActiveWrapObj(config);
             const tintObj = TINTS.find(t => t.id === config.tint) || TINTS[0];
             const seatObj = INTERIOR_COLORS.find(i => i.id === config.interiorColor) || INTERIOR_COLORS[0];
             const trimObj = INTERIOR_TRIMS.find(t => t.id === config.interiorTrim) || INTERIOR_TRIMS[0];
-            const ambObj = AMBIENT_LIGHTS.find(a => a.id === config.ambientLight) || AMBIENT_LIGHTS[0];
+            const ambList = porsche ? PORSCHE_AMBIENT_LIGHTS : AMBIENT_LIGHTS;
+            const ambObj = ambList.find(a => a.id === config.ambientLight) || ambList[0];
             const wheelObj = WHEELS.find(w => w.id === config.wheels) || WHEELS[0];
-            const calObj = CALIPERS.find(c => c.id === config.calipers) || CALIPERS[0];
+            const wheelColObj = WHEEL_COLORS.find(wc => wc.id === config.wheelColor) || WHEEL_COLORS[0];
+            const calList = getActiveCaliperList(config);
+            const calObj = calList.find(c => c.id === config.calipers) || calList[0];
             const suspObj = SUSPENSIONS.find(s => s.id === config.suspension) || SUSPENSIONS[0];
+            const pCageObj = PORSCHE_CAGES.find(c => c.id === config.porscheCage) || PORSCHE_CAGES[0];
 
             const useWrap = config.wrap !== 'none';
             const wrapTex = useWrap ? createWrapTextures(config.wrap, paintObj.hex) : { map: null, bumpMap: null, emissiveMap: null };
@@ -2977,11 +3323,56 @@
                     mat.metalness = 0.05;
                     mat.needsUpdate = true;
                 } else if (entry.role === 'rim') {
-                    // Preserve detailed rim texture brightness while shifting wheel finish
+                    const isPorscheWheel = /3dwheel1g_material/i.test(entry.name || '');
+                    if (wheelColObj.id !== 'stock') {
+                        if (o.map) {
+                            mat.map = createRecoloredRimTexture(o.map, wheelColObj, isPorscheWheel);
+                            mat.color.setHex(0xffffff);
+                        } else {
+                            mat.map = null;
+                            mat.color.set(wheelColObj.hex);
+                        }
+                        if (!isPorscheWheel) {
+                            mat.metalness = wheelColObj.metalness;
+                            mat.roughness = wheelColObj.roughness;
+                            if ('clearcoat' in mat) {
+                                mat.clearcoat = wheelColObj.clearcoat;
+                                mat.clearcoatRoughness = 0.14;
+                            }
+                        } else {
+                            mat.metalness = o.metalness;
+                            mat.roughness = o.roughness;
+                        }
+                    } else {
+                        // Factory Stock wheel finish
+                        mat.map = o.map;
+                        if (isPorscheWheel) {
+                            mat.color.copy(o.color);
+                            mat.metalness = o.metalness;
+                            mat.roughness = o.roughness;
+                        } else {
+                            mat.color.set(o.map ? (config.wheels === 'sport' ? '#ffffff' : (config.wheels === 'uberturbine' ? '#cbd5e1' : '#e2e8f0')) : wheelObj.rimHex);
+                            mat.metalness = config.wheels === 'sport' ? 0.65 : 0.78;
+                            mat.roughness = config.wheels === 'uberturbine' ? 0.32 : 0.20;
+                        }
+                    }
+                    mat.needsUpdate = true;
+                } else if (entry.role === 'porscheInterior') {
+                    // Live 3D recoloring of Porsche 911 GT3 RS Clubsport Roll Cage & harness accent trim!
+                    mat.map = createRecoloredPorscheInteriorTexture(o.map, pCageObj);
+                    mat.color.copy(o.color);
+                    mat.needsUpdate = true;
+                } else if (entry.role === 'porscheCarbon') {
+                    // Weissach Exposed Carbon Weave finish (high-gloss clearcoat vs satin matte CFRP)
+                    const isGlossCarbon = config.porscheTrim === 'gloss_carbon' || !!config.spoiler;
                     mat.map = o.map;
-                    mat.color.set(o.map ? (config.wheels === 'sport' ? '#ffffff' : (config.wheels === 'uberturbine' ? '#cbd5e1' : '#e2e8f0')) : wheelObj.rimHex);
-                    mat.metalness = config.wheels === 'sport' ? 0.65 : 0.78;
-                    mat.roughness = config.wheels === 'uberturbine' ? 0.32 : 0.20;
+                    mat.color.setHex(config.porscheTrim === 'brushed_alu' ? 0x808896 : (isGlossCarbon ? 0xc2c8d2 : 0x8a909b));
+                    mat.metalness = config.porscheTrim === 'brushed_alu' ? 0.78 : 0.42;
+                    mat.roughness = isGlossCarbon ? 0.18 : 0.46;
+                    if ('clearcoat' in mat) {
+                        mat.clearcoat = isGlossCarbon ? 0.95 : 0.22;
+                        mat.clearcoatRoughness = isGlossCarbon ? 0.06 : 0.35;
+                    }
                     mat.needsUpdate = true;
                 } else if (entry.role === 'caliper') {
                     mat.color.set(calObj.hex);
@@ -3763,15 +4154,50 @@
                     }
                 }
                 if (!movedAny) return;
+                // Give extracted 2024 Model 3 aero wheel spokes their own rim material so Wheel Color recolors them without affecting window trim!
+                const spokeMat = new THREE.MeshPhysicalMaterial({
+                    color: 0x262c36,
+                    metalness: 0.72,
+                    roughness: 0.28,
+                    clearcoat: 0.35
+                });
+                spokeMat.name = 'Model3_2024_AeroSpokes';
+                const spokeEntry = {
+                    id: 'mat_m3_aerospokes_' + Math.random().toString(36).slice(2, 6),
+                    name: 'Model3_2024_AeroSpokes',
+                    material: spokeMat,
+                    meshes: [],
+                    meshNames: [],
+                    vertexCount: 0,
+                    autoRole: 'rim',
+                    role: 'rim',
+                    orig: {
+                        color: spokeMat.color.clone(),
+                        map: null,
+                        bumpMap: null,
+                        emissive: new THREE.Color(0x000000),
+                        emissiveMap: null,
+                        emissiveIntensity: 0,
+                        metalness: 0.72,
+                        roughness: 0.28,
+                        transparent: false,
+                        opacity: 1,
+                        clearcoat: 0.35,
+                        clearcoatRoughness: 0.2
+                    }
+                };
                 hubBuckets.forEach((triList, hIdx) => {
                     if (!triList.length) return;
                     const off = hubCenters[hIdx].clone().sub(mesh.position);
-                    const subMesh = new THREE.Mesh(buildSubGeom(geom, triList, off), mesh.material);
+                    const subMesh = new THREE.Mesh(buildSubGeom(geom, triList, off), spokeMat);
                     subMesh.name = `${mesh.name}_spokeHub${hIdx}`;
                     subMesh.castShadow = mesh.castShadow;
                     subMesh.receiveShadow = mesh.receiveShadow;
                     hubGroups[hIdx].add(subMesh);
+                    spokeEntry.meshes.push(subMesh);
+                    spokeEntry.meshNames.push(subMesh.name);
                 });
+                if (spokeEntry.meshes.length > 0) activeGLBMaterials.push(spokeEntry);
                 const keptGeom = buildSubGeom(geom, keepTris, null);
                 mesh.geometry = keptGeom;
                 geom.dispose();
@@ -4484,6 +4910,14 @@
                         });
                     }
                     obj.material = msClearLensClone;
+                } else if (/^wheel_(lf|rf|lb|rb)_chromeplastic$/i.test(nm) && !Array.isArray(obj.material)) {
+                    // Isolate 2023 Model S Plaid's 4 true 10-spoke rim meshes from exterior Car_ChromePlastic trim & Car_Wheel tires!
+                    if (!gltfScene.userData._msPlaidRimClone) {
+                        const rClone = obj.material.clone();
+                        rClone.name = 'ModelS_Plaid_Rim';
+                        gltfScene.userData._msPlaidRimClone = rClone;
+                    }
+                    obj.material = gltfScene.userData._msPlaidRimClone;
                 } else if (/^caliper_(perf|std)_/i.test(nm) && !Array.isArray(obj.material) && /^brakes$/i.test(obj.material.name || '')) {
                     // Isolate brake calipers from brake rotors on Godot models (Model 3 Perf, Model Y Perf, Cybertruck)
                     if (!gltfScene.userData._caliperClone) {
@@ -5399,10 +5833,19 @@
             tire.castShadow = true;
             spinGroup.add(tire);
 
-            const rimColor = wheelType === 'uberturbine' ? 0x1d222b : (wheelType === 'cyber' ? 0x22262e : (wheelType === 'aero' ? 0x2c3340 : 0xd8dee9));
+            const wcObj = WHEEL_COLORS.find(wc => wc.id === config.wheelColor) || WHEEL_COLORS[0];
+            const useCustomWC = wcObj.id !== 'stock';
+            const rimColor = useCustomWC
+                ? new THREE.Color(wcObj.hex)
+                : (wheelType === 'uberturbine' ? 0x1d222b : (wheelType === 'cyber' ? 0x22262e : (wheelType === 'aero' ? 0x2c3340 : 0xd8dee9)));
             const barrelGeo = new THREE.CylinderGeometry(rimR, rimR, width * 0.86, 32, 1, true);
             barrelGeo.rotateZ(Math.PI / 2);
-            const barrelMat = new THREE.MeshStandardMaterial({ color: rimColor, metalness: 0.86, roughness: 0.22, side: THREE.DoubleSide });
+            const barrelMat = new THREE.MeshStandardMaterial({
+                color: rimColor,
+                metalness: useCustomWC ? wcObj.metalness : 0.86,
+                roughness: useCustomWC ? wcObj.roughness : 0.22,
+                side: THREE.DoubleSide
+            });
             spinGroup.add(new THREE.Mesh(barrelGeo, barrelMat));
 
             const lipGeo = new THREE.TorusGeometry(rimR * 0.97, 0.016, 10, 32);
@@ -5418,9 +5861,9 @@
             spinGroup.add(rotor);
 
             const spokeMat = new THREE.MeshStandardMaterial({
-                color: wheelType === 'sport' ? 0xe5e7eb : (wheelType === 'uberturbine' ? 0x282f3c : (wheelType === 'cyber' ? 0x1c2028 : 0x3b4352)),
-                metalness: 0.84,
-                roughness: wheelType === 'uberturbine' ? 0.34 : 0.22
+                color: useCustomWC ? new THREE.Color(wcObj.hex) : (wheelType === 'sport' ? 0xe5e7eb : (wheelType === 'uberturbine' ? 0x282f3c : (wheelType === 'cyber' ? 0x1c2028 : 0x3b4352))),
+                metalness: useCustomWC ? wcObj.metalness : 0.84,
+                roughness: useCustomWC ? wcObj.roughness : (wheelType === 'uberturbine' ? 0.34 : 0.22)
             });
 
             if (wheelType === 'uberturbine') {
@@ -5664,9 +6107,9 @@
         }
 
         function createProceduralBodyMaterial(forceSolidBase = false) {
-            const paintObj = PAINTS.find(p => p.id === config.paint) || PAINTS[0];
+            const paintObj = getActivePaintObj();
             const finishObj = FINISHES.find(f => f.id === config.finish) || FINISHES[0];
-            const wrapObj = WRAPS.find(w => w.id === config.wrap) || WRAPS[0];
+            const wrapObj = getActiveWrapObj();
             const useWrap = !forceSolidBase && config.wrap !== 'none';
             const wrapTex = useWrap ? createWrapTextures(config.wrap, paintObj.hex) : { map: null, bumpMap: null, emissiveMap: null };
 
@@ -6073,7 +6516,8 @@
             const m = MODELS[config.model];
             activeCarBounds = { halfW: m.width * 0.5, height: m.height, halfL: m.length * 0.5 };
             activeLampAnchors = null;
-            const calObj = CALIPERS.find(c => c.id === config.calipers) || CALIPERS[0];
+            const calList = getActiveCaliperList();
+            const calObj = calList.find(c => c.id === config.calipers) || calList[0];
             const tintObj = TINTS.find(t => t.id === config.tint) || TINTS[0];
             const suspObj = SUSPENSIONS.find(s => s.id === config.suspension) || SUSPENSIONS[0];
             const isCyber = config.model === 'cybertruck';
@@ -6183,11 +6627,27 @@
                 const now = Tone.now();
                 motorOsc.frequency.cancelScheduledValues(now);
                 motorGain.gain.cancelScheduledValues(now);
-                motorOsc.frequency.setValueAtTime(110, now);
-                motorOsc.frequency.exponentialRampToValueAtTime(680, now + launchTargetTime);
-                motorGain.gain.setValueAtTime(0.01, now);
-                motorGain.gain.linearRampToValueAtTime(0.16, now + 0.25);
-                motorGain.gain.linearRampToValueAtTime(0.0, now + launchTargetTime + 0.55);
+                if (isPorsche()) {
+                    // Authentic 4.0L Naturally Aspirated Flat-6 9,000 RPM 3-gear PDK upshift roar!
+                    const t1 = launchTargetTime * 0.42;
+                    const t2 = launchTargetTime * 0.78;
+                    motorOsc.frequency.setValueAtTime(115, now);
+                    motorOsc.frequency.exponentialRampToValueAtTime(345, now + t1);
+                    motorOsc.frequency.setValueAtTime(225, now + t1 + 0.04);
+                    motorOsc.frequency.exponentialRampToValueAtTime(380, now + t2);
+                    motorOsc.frequency.setValueAtTime(255, now + t2 + 0.04);
+                    motorOsc.frequency.exponentialRampToValueAtTime(415, now + launchTargetTime);
+                    motorGain.gain.setValueAtTime(0.02, now);
+                    motorGain.gain.linearRampToValueAtTime(0.18, now + 0.16);
+                    motorGain.gain.linearRampToValueAtTime(0.16, now + launchTargetTime);
+                    motorGain.gain.linearRampToValueAtTime(0.0, now + launchTargetTime + 0.45);
+                } else {
+                    motorOsc.frequency.setValueAtTime(110, now);
+                    motorOsc.frequency.exponentialRampToValueAtTime(680, now + launchTargetTime);
+                    motorGain.gain.setValueAtTime(0.01, now);
+                    motorGain.gain.linearRampToValueAtTime(0.16, now + 0.25);
+                    motorGain.gain.linearRampToValueAtTime(0.0, now + launchTargetTime + 0.55);
+                }
             }
         }
 
@@ -6293,12 +6753,21 @@
         function updateSpecsUI() {
             const m = MODELS[config.model];
             const stats = computeStats();
+            const porsche = isPorsche();
             document.getElementById('spec-title').textContent = isLWB() ? (m.name + ' L') : m.name;
             document.getElementById('spec-trim').textContent = getTrimLabel();
             document.getElementById('spec-price').textContent = formatMoney(stats.price);
             document.getElementById('stat-0100').textContent = stats.zeroToHundred.toFixed(2) + 's';
             document.getElementById('stat-speed').textContent = stats.topSpeed + ' km/h';
-            document.getElementById('stat-range').textContent = stats.range + ' km';
+            const rangeEl = document.getElementById('stat-range');
+            const rangeLbl = document.getElementById('stat-range-label');
+            if (porsche) {
+                rangeEl.textContent = stats.downforce + ' kg';
+                if (rangeLbl) rangeLbl.textContent = 'Peak Downforce';
+            } else {
+                rangeEl.textContent = stats.range + ' km';
+                if (rangeLbl) rangeLbl.textContent = 'Est. Range';
+            }
             updateQuickLightsBtnUI();
             if (challengeActive) evaluateChallengeChecklist();
         }
@@ -6409,7 +6878,7 @@
                                 class="game-btn touch-target w-full flex items-center justify-between p-3 rounded-2xl border transition ${(!config.performance && !isLWB()) ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
                                 <div class="text-left">
                                     <div class="text-xs font-bold">${m.baseName || 'Dual Motor All-Wheel Drive'}</div>
-                                    <div class="text-[11px] text-slate-300">${m.base0100}s 0–100 • ${m.baseRange} km range</div>
+                                    <div class="text-[11px] text-slate-300">${isPorsche() ? `${m.base0100}s 0–100 • 525 PS • 9,000 RPM` : `${m.base0100}s 0–100 • ${m.baseRange} km range`}</div>
                                 </div>
                                 <span class="text-xs font-semibold text-emerald-400">Included</span>
                             </button>
@@ -6470,204 +6939,399 @@
                     </div>
                 `;
             } else if (activeTab === 'paint') {
-                const currentPaint = PAINTS.find(p => p.id === config.paint) || PAINTS[0];
-                const currentWrap = WRAPS.find(w => w.id === config.wrap) || WRAPS[0];
-                const classicPaints = PAINTS.filter(p => p.group !== 'glam');
-                const glamPaints = PAINTS.filter(p => p.group === 'glam');
-                const glamWraps = WRAPS.filter(w => w.group === 'glam');
-                const sportWraps = WRAPS.filter(w => w.group !== 'glam');
-                container.innerHTML = `
-                    <div>
-                        <div class="flex items-center justify-between mb-1.5">
-                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Base Paint Color</h2>
-                            <span class="text-xs font-semibold text-sky-400">${currentPaint.price ? '+' + formatMoney(currentPaint.price) : 'Included'}</span>
-                        </div>
-                        <div class="text-sm font-bold text-white mb-3">${currentPaint.name}</div>
+                const porsche = isPorsche();
+                const currentPaint = getActivePaintObj();
+                const currentWrap = getActiveWrapObj();
+                if (porsche) {
+                    const specialPaints = PORSCHE_PAINTS.filter(p => p.group === 'special');
+                    const ptsPaints = PORSCHE_PAINTS.filter(p => p.group === 'pts');
+                    container.innerHTML = `
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Porsche Exterior Paint</h2>
+                                <span class="text-xs font-semibold text-amber-300">${currentPaint.price ? '+' + formatMoney(currentPaint.price) : 'Included'}</span>
+                            </div>
+                            <div class="text-sm font-bold text-white mb-3">${currentPaint.name}</div>
 
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-pink-300 mb-2 flex items-center gap-1.5">
-                            <span aria-hidden="true">✨</span> Pastel &amp; Glam Colors
-                        </div>
-                        <div class="grid grid-cols-5 gap-2.5 sm:gap-3 mb-3.5">
-                            ${glamPaints.map(p => `
-                                <button type="button" onclick="window.updateConfig({ paint: '${p.id}' })"
-                                    title="${p.name}" aria-label="Base paint ${p.name}" aria-pressed="${config.paint === p.id}"
-                                    class="swatch-btn touch-target w-11 h-11 rounded-full mx-auto border border-white/35 ${config.paint === p.id ? 'active' : ''}"
-                                    style="background: radial-gradient(circle at 30% 30%, ${p.hex}, #1e1326 165%);">
-                                </button>
-                            `).join('')}
-                        </div>
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Standard &amp; Special Colors</div>
+                            <div class="grid grid-cols-4 gap-2.5 sm:gap-3 mb-3.5">
+                                ${specialPaints.map(p => `
+                                    <button type="button" onclick="window.updateConfig({ paint: '${p.id}' })"
+                                        title="${p.name}" aria-label="Porsche paint ${p.name}" aria-pressed="${config.paint === p.id}"
+                                        class="swatch-btn touch-target w-11 h-11 rounded-full mx-auto border border-white/30 ${config.paint === p.id ? 'active' : ''}"
+                                        style="background: radial-gradient(circle at 30% 30%, ${p.hex}, #090b10 160%);">
+                                    </button>
+                                `).join('')}
+                            </div>
 
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Classic &amp; Metallic</div>
-                        <div class="grid grid-cols-5 gap-2.5 sm:gap-3">
-                            ${classicPaints.map(p => `
-                                <button type="button" onclick="window.updateConfig({ paint: '${p.id}' })"
-                                    title="${p.name}" aria-label="Base paint ${p.name}" aria-pressed="${config.paint === p.id}"
-                                    class="swatch-btn touch-target w-11 h-11 rounded-full mx-auto border border-white/30 ${config.paint === p.id ? 'active' : ''}"
-                                    style="background: radial-gradient(circle at 30% 30%, ${p.hex}, #090b10 155%);">
-                                </button>
-                            `).join('')}
-                        </div>
-                    </div>
-
-                    <div>
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Paint &amp; Wrap Finish</h2>
-                        <div class="grid grid-cols-3 gap-2">
-                            ${FINISHES.map(f => `
-                                <button type="button" onclick="window.updateConfig({ finish: '${f.id}' })" aria-pressed="${config.finish === f.id}"
-                                    class="game-btn touch-target p-2.5 rounded-xl border text-center transition ${config.finish === f.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
-                                    <div class="text-xs font-bold">${f.name.split(' ')[0]}</div>
-                                    <div class="text-[10px] text-slate-300 mt-0.5">${f.price ? '+' + formatMoney(f.price) : 'Included'}</div>
-                                </button>
-                            `).join('')}
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <h2 class="text-xs font-bold uppercase tracking-wider text-pink-300 flex items-center gap-1.5"><span aria-hidden="true">💖</span> Glam &amp; Pastel Wraps</h2>
-                            <span class="text-xs font-semibold text-pink-300">${currentWrap.group === 'glam' && currentWrap.price ? '+' + formatMoney(currentWrap.price) : ''}</span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2 mb-4">
-                            ${glamWraps.map(w => `
-                                <button type="button" onclick="window.updateConfig({ wrap: '${w.id}' })" aria-pressed="${config.wrap === w.id}"
-                                    class="game-btn touch-target flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition ${config.wrap === w.id ? 'bg-pink-500/20 border-pink-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
-                                    <span class="w-8 h-8 rounded-lg border border-white/30 shrink-0" style="background: ${w.preview};" aria-hidden="true"></span>
-                                    <div class="min-w-0">
-                                        <div class="text-xs font-bold leading-tight truncate">${w.name}</div>
-                                        <div class="text-[10px] text-slate-300 truncate mt-0.5">+${formatMoney(w.price)}</div>
-                                    </div>
-                                </button>
-                            `).join('')}
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-2 flex items-center gap-1.5">
+                                <span aria-hidden="true">🏁</span> Paint to Sample (PTS)
+                            </div>
+                            <div class="grid grid-cols-4 gap-2.5 sm:gap-3">
+                                ${ptsPaints.map(p => `
+                                    <button type="button" onclick="window.updateConfig({ paint: '${p.id}' })"
+                                        title="${p.name}" aria-label="Porsche PTS paint ${p.name}" aria-pressed="${config.paint === p.id}"
+                                        class="swatch-btn touch-target w-11 h-11 rounded-full mx-auto border border-amber-300/40 ${config.paint === p.id ? 'active' : ''}"
+                                        style="background: radial-gradient(circle at 30% 30%, ${p.hex}, #090b10 160%);">
+                                    </button>
+                                `).join('')}
+                            </div>
                         </div>
 
-                        <div class="flex items-center justify-between mb-2">
-                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Sport &amp; Tactical Wraps</h2>
-                            <span class="text-xs font-semibold text-sky-400">${currentWrap.group !== 'glam' ? (currentWrap.price ? '+' + formatMoney(currentWrap.price) : 'None') : ''}</span>
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Paint &amp; Livery Finish</h2>
+                            <div class="grid grid-cols-3 gap-2">
+                                ${FINISHES.map(f => `
+                                    <button type="button" onclick="window.updateConfig({ finish: '${f.id}' })" aria-pressed="${config.finish === f.id}"
+                                        class="game-btn touch-target p-2.5 rounded-xl border text-center transition ${config.finish === f.id ? 'bg-amber-500/15 border-amber-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                        <div class="text-xs font-bold">${f.name.split(' ')[0]}</div>
+                                        <div class="text-[10px] text-slate-300 mt-0.5">${f.price ? '+' + formatMoney(f.price) : 'Included'}</div>
+                                    </button>
+                                `).join('')}
+                            </div>
                         </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            ${sportWraps.map(w => `
-                                <button type="button" onclick="window.updateConfig({ wrap: '${w.id}' })" aria-pressed="${config.wrap === w.id}"
-                                    class="game-btn touch-target flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition ${config.wrap === w.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
-                                    <span class="w-8 h-8 rounded-lg border border-white/25 shrink-0" style="background: ${w.preview};" aria-hidden="true"></span>
-                                    <div class="min-w-0">
-                                        <div class="text-xs font-bold leading-tight truncate">${w.name}</div>
-                                        <div class="text-[10px] text-slate-300 truncate mt-0.5">${w.price ? '+' + formatMoney(w.price) : 'Included'}</div>
-                                    </div>
-                                </button>
-                            `).join('')}
-                        </div>
-                    </div>
 
-                    <div>
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Window Tint</h2>
-                        <div class="grid grid-cols-3 gap-2">
-                            ${TINTS.map(t => `
-                                <button type="button" onclick="window.updateConfig({ tint: '${t.id}' })" aria-pressed="${config.tint === t.id}"
-                                    class="game-btn touch-target p-2.5 rounded-xl border text-center transition ${config.tint === t.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
-                                    <div class="text-xs font-bold">${t.name}</div>
-                                    <div class="text-[10px] text-slate-300 mt-1">${t.price ? '+' + formatMoney(t.price) : 'Stock'}</div>
-                                </button>
-                            `).join('')}
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Porsche Motorsport Liveries &amp; Decals</h2>
+                                <span class="text-xs font-semibold text-amber-300">${currentWrap.price ? '+' + formatMoney(currentWrap.price) : 'Clean'}</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                ${PORSCHE_WRAPS.map(w => `
+                                    <button type="button" onclick="window.updateConfig({ wrap: '${w.id}' })" aria-pressed="${config.wrap === w.id}"
+                                        class="game-btn touch-target flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition ${config.wrap === w.id ? 'bg-amber-500/20 border-amber-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                        <span class="w-8 h-8 rounded-lg border border-white/25 shrink-0" style="background: ${w.preview};" aria-hidden="true"></span>
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-bold leading-tight truncate">${w.name}</div>
+                                            <div class="text-[10px] text-slate-300 truncate mt-0.5">${w.price ? '+' + formatMoney(w.price) : 'Included'}</div>
+                                        </div>
+                                    </button>
+                                `).join('')}
+                            </div>
                         </div>
-                    </div>
-                `;
+
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Lightweight Glass Tint</h2>
+                            <div class="grid grid-cols-3 gap-2">
+                                ${TINTS.map(t => `
+                                    <button type="button" onclick="window.updateConfig({ tint: '${t.id}' })" aria-pressed="${config.tint === t.id}"
+                                        class="game-btn touch-target p-2.5 rounded-xl border text-center transition ${config.tint === t.id ? 'bg-amber-500/15 border-amber-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                        <div class="text-xs font-bold">${t.name}</div>
+                                        <div class="text-[10px] text-slate-300 mt-1">${t.price ? '+' + formatMoney(t.price) : 'Stock'}</div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const classicPaints = PAINTS.filter(p => p.group !== 'glam');
+                    const glamPaints = PAINTS.filter(p => p.group === 'glam');
+                    const glamWraps = WRAPS.filter(w => w.group === 'glam');
+                    const sportWraps = WRAPS.filter(w => w.group !== 'glam');
+                    container.innerHTML = `
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Base Paint Color</h2>
+                                <span class="text-xs font-semibold text-sky-400">${currentPaint.price ? '+' + formatMoney(currentPaint.price) : 'Included'}</span>
+                            </div>
+                            <div class="text-sm font-bold text-white mb-3">${currentPaint.name}</div>
+
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-pink-300 mb-2 flex items-center gap-1.5">
+                                <span aria-hidden="true">✨</span> Pastel &amp; Glam Colors
+                            </div>
+                            <div class="grid grid-cols-5 gap-2.5 sm:gap-3 mb-3.5">
+                                ${glamPaints.map(p => `
+                                    <button type="button" onclick="window.updateConfig({ paint: '${p.id}' })"
+                                        title="${p.name}" aria-label="Base paint ${p.name}" aria-pressed="${config.paint === p.id}"
+                                        class="swatch-btn touch-target w-11 h-11 rounded-full mx-auto border border-white/35 ${config.paint === p.id ? 'active' : ''}"
+                                        style="background: radial-gradient(circle at 30% 30%, ${p.hex}, #1e1326 165%);">
+                                    </button>
+                                `).join('')}
+                            </div>
+
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Classic &amp; Metallic</div>
+                            <div class="grid grid-cols-5 gap-2.5 sm:gap-3">
+                                ${classicPaints.map(p => `
+                                    <button type="button" onclick="window.updateConfig({ paint: '${p.id}' })"
+                                        title="${p.name}" aria-label="Base paint ${p.name}" aria-pressed="${config.paint === p.id}"
+                                        class="swatch-btn touch-target w-11 h-11 rounded-full mx-auto border border-white/30 ${config.paint === p.id ? 'active' : ''}"
+                                        style="background: radial-gradient(circle at 30% 30%, ${p.hex}, #090b10 155%);">
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Paint &amp; Wrap Finish</h2>
+                            <div class="grid grid-cols-3 gap-2">
+                                ${FINISHES.map(f => `
+                                    <button type="button" onclick="window.updateConfig({ finish: '${f.id}' })" aria-pressed="${config.finish === f.id}"
+                                        class="game-btn touch-target p-2.5 rounded-xl border text-center transition ${config.finish === f.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                        <div class="text-xs font-bold">${f.name.split(' ')[0]}</div>
+                                        <div class="text-[10px] text-slate-300 mt-0.5">${f.price ? '+' + formatMoney(f.price) : 'Included'}</div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <h2 class="text-xs font-bold uppercase tracking-wider text-pink-300 flex items-center gap-1.5"><span aria-hidden="true">💖</span> Glam &amp; Pastel Wraps</h2>
+                                <span class="text-xs font-semibold text-pink-300">${currentWrap.group === 'glam' && currentWrap.price ? '+' + formatMoney(currentWrap.price) : ''}</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 mb-4">
+                                ${glamWraps.map(w => `
+                                    <button type="button" onclick="window.updateConfig({ wrap: '${w.id}' })" aria-pressed="${config.wrap === w.id}"
+                                        class="game-btn touch-target flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition ${config.wrap === w.id ? 'bg-pink-500/20 border-pink-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                        <span class="w-8 h-8 rounded-lg border border-white/30 shrink-0" style="background: ${w.preview};" aria-hidden="true"></span>
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-bold leading-tight truncate">${w.name}</div>
+                                            <div class="text-[10px] text-slate-300 truncate mt-0.5">+${formatMoney(w.price)}</div>
+                                        </div>
+                                    </button>
+                                `).join('')}
+                            </div>
+
+                            <div class="flex items-center justify-between mb-2">
+                                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Sport &amp; Tactical Wraps</h2>
+                                <span class="text-xs font-semibold text-sky-400">${currentWrap.group !== 'glam' ? (currentWrap.price ? '+' + formatMoney(currentWrap.price) : 'None') : ''}</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                ${sportWraps.map(w => `
+                                    <button type="button" onclick="window.updateConfig({ wrap: '${w.id}' })" aria-pressed="${config.wrap === w.id}"
+                                        class="game-btn touch-target flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition ${config.wrap === w.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                        <span class="w-8 h-8 rounded-lg border border-white/25 shrink-0" style="background: ${w.preview};" aria-hidden="true"></span>
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-bold leading-tight truncate">${w.name}</div>
+                                            <div class="text-[10px] text-slate-300 truncate mt-0.5">${w.price ? '+' + formatMoney(w.price) : 'Included'}</div>
+                                        </div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Window Tint</h2>
+                            <div class="grid grid-cols-3 gap-2">
+                                ${TINTS.map(t => `
+                                    <button type="button" onclick="window.updateConfig({ tint: '${t.id}' })" aria-pressed="${config.tint === t.id}"
+                                        class="game-btn touch-target p-2.5 rounded-xl border text-center transition ${config.tint === t.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                        <div class="text-xs font-bold">${t.name}</div>
+                                        <div class="text-[10px] text-slate-300 mt-1">${t.price ? '+' + formatMoney(t.price) : 'Stock'}</div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
             } else if (activeTab === 'interior') {
-                container.innerHTML = `
-                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-sky-500/10 border border-sky-400/30">
-                        <div class="text-[11px] text-sky-200 leading-snug">
-                            <span class="font-bold text-white">3D Cabin Preview:</span> Inspect seats, trim & ambient LEDs up close.
+                if (isPorsche()) {
+                    container.innerHTML = `
+                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/35">
+                            <div class="text-[11px] text-amber-200 leading-snug">
+                                <span class="font-bold text-white">Clubsport Cockpit:</span> Inspect roll cage, carbon buckets &amp; 9,000 RPM tach.
+                            </div>
+                            <button type="button" onclick="window.toggleInteriorCamera()"
+                                class="game-btn px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0 ${activeCamPreset === 'interior' ? 'bg-white/15 text-white' : 'bg-amber-400 text-slate-950'}">
+                                ${activeCamPreset === 'interior' ? 'Exterior View' : 'Cockpit View'}
+                            </button>
                         </div>
-                        <button type="button" onclick="window.toggleInteriorCamera()"
-                            class="game-btn px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0 ${activeCamPreset === 'interior' ? 'bg-white/15 text-white' : 'bg-sky-500 text-slate-950'}">
-                            ${activeCamPreset === 'interior' ? 'Exterior View' : 'Cabin View'}
-                        </button>
-                    </div>
 
-                    <div>
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Seat Upholstery</h2>
-                        <div class="grid grid-cols-2 gap-2">
-                            ${INTERIOR_COLORS.map(i => `
-                                <button type="button" onclick="window.updateConfig({ interiorColor: '${i.id}' })" aria-pressed="${config.interiorColor === i.id}"
-                                    class="game-btn touch-target flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition ${config.interiorColor === i.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
-                                    <span class="w-7 h-7 rounded-full border border-white/30 shrink-0" style="background: ${i.hex};" aria-hidden="true"></span>
-                                    <div class="min-w-0">
-                                        <div class="text-xs font-bold leading-tight truncate">${i.name}</div>
-                                        <div class="text-[10px] text-slate-300 mt-0.5">${i.price ? '+' + formatMoney(i.price) : 'Included'}</div>
-                                    </div>
-                                </button>
-                            `).join('')}
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-2.5">Clubsport Roll Cage &amp; Harness Color</h2>
+                            <div class="grid grid-cols-2 gap-2">
+                                ${PORSCHE_CAGES.map(c => `
+                                    <button type="button" onclick="window.updateConfig({ porscheCage: '${c.id}' })" aria-pressed="${config.porscheCage === c.id}"
+                                        class="game-btn touch-target flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition ${config.porscheCage === c.id ? 'bg-amber-500/15 border-amber-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                        <span class="w-6 h-6 rounded-full border border-white/30 shrink-0" style="background:${c.hex}" aria-hidden="true"></span>
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-bold leading-tight truncate">${c.name}</div>
+                                            <div class="text-[10px] text-slate-300 mt-0.5">${c.price ? '+' + formatMoney(c.price) : 'Stock'}</div>
+                                        </div>
+                                    </button>
+                                `).join('')}
+                            </div>
                         </div>
-                    </div>
 
-                    <div>
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Dashboard & Console Trim</h2>
-                        <div class="grid grid-cols-2 gap-2">
-                            ${INTERIOR_TRIMS.map(t => `
-                                <button type="button" onclick="window.updateConfig({ interiorTrim: '${t.id}' })" aria-pressed="${config.interiorTrim === t.id}"
-                                    class="game-btn touch-target flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition ${config.interiorTrim === t.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
-                                    <span class="w-6 h-6 rounded-md border border-white/25 shrink-0" style="background: ${t.hex};" aria-hidden="true"></span>
-                                    <div class="min-w-0">
-                                        <div class="text-xs font-bold leading-tight truncate">${t.name}</div>
-                                        <div class="text-[10px] text-slate-300 mt-0.5">${t.price ? '+' + formatMoney(t.price) : 'Included'}</div>
-                                    </div>
-                                </button>
-                            `).join('')}
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">GT3 RS Seat Package</h2>
+                            <div class="space-y-2">
+                                ${PORSCHE_SEATS.map(s => `
+                                    <button type="button" onclick="window.updateConfig({ porscheSeats: '${s.id}' })" aria-pressed="${config.porscheSeats === s.id}"
+                                        class="game-btn touch-target w-full flex items-center justify-between p-2.5 rounded-xl border text-left transition ${config.porscheSeats === s.id ? 'bg-amber-500/15 border-amber-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-bold">${s.name}</div>
+                                            <div class="text-[10px] text-slate-300 mt-0.5">${s.desc}</div>
+                                        </div>
+                                        <span class="text-xs font-telemetry text-amber-300 shrink-0 ml-2">${s.price ? '+' + formatMoney(s.price) : 'Included'}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
                         </div>
-                    </div>
 
-                    <div>
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Steering Control</h2>
-                        <div class="grid grid-cols-2 gap-2">
-                            ${STEERING_OPTIONS.map(s => `
-                                <button type="button" onclick="window.updateConfig({ steering: '${s.id}' })" aria-pressed="${config.steering === s.id}"
-                                    class="game-btn touch-target p-3 rounded-xl border text-left transition ${config.steering === s.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
-                                    <div class="text-xs font-bold">${s.name}</div>
-                                    <div class="text-[10px] text-slate-300 mt-0.5">${s.desc}</div>
-                                    <div class="text-[11px] font-telemetry text-sky-400 mt-1">${s.price ? '+' + formatMoney(s.price) : 'Included'}</div>
-                                </button>
-                            `).join('')}
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Weissach Trim &amp; GT Sport Wheel</h2>
+                            <div class="space-y-2">
+                                ${PORSCHE_TRIMS.map(t => `
+                                    <button type="button" onclick="window.updateConfig({ porscheTrim: '${t.id}' })" aria-pressed="${config.porscheTrim === t.id}"
+                                        class="game-btn touch-target w-full flex items-center justify-between p-2.5 rounded-xl border text-left transition ${config.porscheTrim === t.id ? 'bg-amber-500/15 border-amber-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                        <div class="flex items-center gap-2.5 min-w-0">
+                                            <span class="w-6 h-6 rounded-md border border-white/25 shrink-0" style="background:${t.hex}" aria-hidden="true"></span>
+                                            <div class="min-w-0">
+                                                <div class="text-xs font-bold truncate">${t.name}</div>
+                                                <div class="text-[10px] text-slate-300 truncate mt-0.5">${t.desc}</div>
+                                            </div>
+                                        </div>
+                                        <span class="text-xs font-telemetry text-amber-300 shrink-0 ml-2">${t.price ? '+' + formatMoney(t.price) : 'Included'}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
                         </div>
-                    </div>
 
-                    <div>
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Cabin Ambient LED Lighting</h2>
-                        <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
-                            ${AMBIENT_LIGHTS.map(a => `
-                                <button type="button" onclick="window.updateConfig({ ambientLight: '${a.id}' })"
-                                    aria-label="Cabin ambient light ${a.name}" aria-pressed="${config.ambientLight === a.id}"
-                                    class="game-btn touch-target flex flex-col items-center justify-center p-1.5 rounded-xl border transition ${config.ambientLight === a.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-300'}">
-                                    <span class="w-5 h-5 rounded-full border border-white/30 mb-1"
-                                        style="background: ${a.id === 'none' ? '#1e293b' : a.hex}; box-shadow: ${a.id !== 'none' ? '0 0 8px ' + a.hex : 'none'}" aria-hidden="true"></span>
-                                    <span class="text-[9px] font-semibold truncate w-full text-center">${a.name.split(' ')[0]}</span>
-                                </button>
-                            `).join('')}
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Sport Chrono &amp; Cockpit Lighting</h2>
+                            <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                                ${PORSCHE_AMBIENT_LIGHTS.map(a => `
+                                    <button type="button" onclick="window.updateConfig({ ambientLight: '${a.id}' })"
+                                        aria-label="Cockpit light ${a.name}" aria-pressed="${config.ambientLight === a.id}"
+                                        class="game-btn touch-target flex flex-col items-center justify-center p-1.5 rounded-xl border transition ${config.ambientLight === a.id ? 'bg-amber-500/15 border-amber-400 text-white' : 'bg-white/5 border-white/10 text-slate-300'}">
+                                        <span class="w-5 h-5 rounded-full border border-white/30 mb-1"
+                                            style="background: ${a.id === 'none' ? '#1e293b' : a.hex}; box-shadow: ${a.id !== 'none' ? '0 0 8px ' + a.hex : 'none'}" aria-hidden="true"></span>
+                                        <span class="text-[9px] font-semibold truncate w-full text-center">${a.name.split(' ')[0]}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
                         </div>
-                    </div>
-                `;
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-sky-500/10 border border-sky-400/30">
+                            <div class="text-[11px] text-sky-200 leading-snug">
+                                <span class="font-bold text-white">3D Cabin Preview:</span> Inspect seats, trim & ambient LEDs up close.
+                            </div>
+                            <button type="button" onclick="window.toggleInteriorCamera()"
+                                class="game-btn px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0 ${activeCamPreset === 'interior' ? 'bg-white/15 text-white' : 'bg-sky-500 text-slate-950'}">
+                                ${activeCamPreset === 'interior' ? 'Exterior View' : 'Cabin View'}
+                            </button>
+                        </div>
+
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Seat Upholstery</h2>
+                            <div class="grid grid-cols-2 gap-2">
+                                ${INTERIOR_COLORS.map(i => `
+                                    <button type="button" onclick="window.updateConfig({ interiorColor: '${i.id}' })" aria-pressed="${config.interiorColor === i.id}"
+                                        class="game-btn touch-target flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition ${config.interiorColor === i.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                        <span class="w-7 h-7 rounded-full border border-white/30 shrink-0" style="background: ${i.hex};" aria-hidden="true"></span>
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-bold leading-tight truncate">${i.name}</div>
+                                            <div class="text-[10px] text-slate-300 mt-0.5">${i.price ? '+' + formatMoney(i.price) : 'Included'}</div>
+                                        </div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Dashboard & Console Trim</h2>
+                            <div class="grid grid-cols-2 gap-2">
+                                ${INTERIOR_TRIMS.map(t => `
+                                    <button type="button" onclick="window.updateConfig({ interiorTrim: '${t.id}' })" aria-pressed="${config.interiorTrim === t.id}"
+                                        class="game-btn touch-target flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition ${config.interiorTrim === t.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                        <span class="w-6 h-6 rounded-md border border-white/25 shrink-0" style="background: ${t.hex};" aria-hidden="true"></span>
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-bold leading-tight truncate">${t.name}</div>
+                                            <div class="text-[10px] text-slate-300 mt-0.5">${t.price ? '+' + formatMoney(t.price) : 'Included'}</div>
+                                        </div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Steering Control</h2>
+                            <div class="grid grid-cols-2 gap-2">
+                                ${STEERING_OPTIONS.map(s => `
+                                    <button type="button" onclick="window.updateConfig({ steering: '${s.id}' })" aria-pressed="${config.steering === s.id}"
+                                        class="game-btn touch-target p-3 rounded-xl border text-left transition ${config.steering === s.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                        <div class="text-xs font-bold">${s.name}</div>
+                                        <div class="text-[10px] text-slate-300 mt-0.5">${s.desc}</div>
+                                        <div class="text-[11px] font-telemetry text-sky-400 mt-1">${s.price ? '+' + formatMoney(s.price) : 'Included'}</div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Cabin Ambient LED Lighting</h2>
+                            <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                                ${AMBIENT_LIGHTS.map(a => `
+                                    <button type="button" onclick="window.updateConfig({ ambientLight: '${a.id}' })"
+                                        aria-label="Cabin ambient light ${a.name}" aria-pressed="${config.ambientLight === a.id}"
+                                        class="game-btn touch-target flex flex-col items-center justify-center p-1.5 rounded-xl border transition ${config.ambientLight === a.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-300'}">
+                                        <span class="w-5 h-5 rounded-full border border-white/30 mb-1"
+                                            style="background: ${a.id === 'none' ? '#1e293b' : a.hex}; box-shadow: ${a.id !== 'none' ? '0 0 8px ' + a.hex : 'none'}" aria-hidden="true"></span>
+                                        <span class="text-[9px] font-semibold truncate w-full text-center">${a.name.split(' ')[0]}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
             } else if (activeTab === 'wheels') {
+                const porsche = isPorsche();
+                const currentWC = WHEEL_COLORS.find(wc => wc.id === config.wheelColor) || WHEEL_COLORS[0];
+                const calList = getActiveCaliperList();
+                const accentBorder = porsche ? 'bg-amber-500/15 border-amber-400 text-white' : 'bg-sky-500/15 border-sky-400 text-white';
+                const accentText = porsche ? 'text-amber-300' : 'text-sky-400';
                 container.innerHTML = `
                     <div>
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Wheel Package & Rim Finish</h2>
+                        <div class="flex items-center justify-between mb-2">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Wheel Color</h2>
+                            <span class="text-xs font-semibold ${accentText}">${currentWC.name}${currentWC.price ? ' (+' + formatMoney(currentWC.price) + ')' : ''}</span>
+                        </div>
+                        <div class="grid grid-cols-5 gap-1.5">
+                            ${WHEEL_COLORS.map(wc => `
+                                <button type="button" onclick="window.updateConfig({ wheelColor: '${wc.id}' })"
+                                    aria-label="Wheel color ${wc.name}" aria-pressed="${config.wheelColor === wc.id}"
+                                    class="game-btn touch-target flex flex-col items-center justify-center p-2 rounded-xl border transition ${config.wheelColor === wc.id ? accentBorder : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'}">
+                                    <span class="w-6 h-6 rounded-full border border-white/35 mb-1 shadow-inner" style="background: ${wc.swatch};" aria-hidden="true"></span>
+                                    <span class="text-[10px] font-bold truncate w-full text-center">${wc.name}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">${porsche ? 'Porsche Center-Lock Wheels' : 'Wheel Package'}</h2>
                         <div class="space-y-2">
-                            ${WHEELS.map(w => `
-                                <button type="button" onclick="window.updateConfig({ wheels: '${w.id}' })" aria-pressed="${config.wheels === w.id}"
-                                    class="game-btn touch-target w-full flex items-center justify-between p-3 rounded-2xl border transition ${config.wheels === w.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                            ${porsche ? PORSCHE_WHEELS.map(w => `
+                                <button type="button" onclick="window.updateConfig({ porscheWheels: '${w.id}' })" aria-pressed="${config.porscheWheels === w.id}"
+                                    class="game-btn touch-target w-full flex items-center justify-between p-3 rounded-2xl border transition ${config.porscheWheels === w.id ? accentBorder : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
                                     <div class="text-left">
                                         <div class="text-xs font-bold">${w.name}</div>
                                         <div class="text-[11px] text-slate-300">${w.desc}</div>
                                     </div>
-                                    <span class="text-xs font-telemetry text-sky-400 shrink-0 ml-2">${w.price ? '+' + formatMoney(w.price) : 'Included'}</span>
+                                    <span class="text-xs font-telemetry ${accentText} shrink-0 ml-2">${w.price ? '+' + formatMoney(w.price) : 'Included'}</span>
+                                </button>
+                            `).join('') : WHEELS.map(w => `
+                                <button type="button" onclick="window.updateConfig({ wheels: '${w.id}' })" aria-pressed="${config.wheels === w.id}"
+                                    class="game-btn touch-target w-full flex items-center justify-between p-3 rounded-2xl border transition ${config.wheels === w.id ? accentBorder : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                    <div class="text-left">
+                                        <div class="text-xs font-bold">${w.name}</div>
+                                        <div class="text-[11px] text-slate-300">${w.desc}</div>
+                                    </div>
+                                    <span class="text-xs font-telemetry ${accentText} shrink-0 ml-2">${w.price ? '+' + formatMoney(w.price) : 'Included'}</span>
                                 </button>
                             `).join('')}
                         </div>
                     </div>
 
                     <div>
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Brake Calipers</h2>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">${porsche ? 'Porsche Brake System (PCCB)' : 'Brake Calipers'}</h2>
                         <div class="grid grid-cols-2 gap-2">
-                            ${CALIPERS.map(c => `
+                            ${calList.map(c => `
                                 <button type="button" onclick="window.updateConfig({ calipers: '${c.id}' })" aria-pressed="${config.calipers === c.id}"
-                                    class="game-btn touch-target flex items-center gap-2.5 p-2.5 rounded-xl border transition ${config.calipers === c.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                    class="game-btn touch-target flex items-center gap-2.5 p-2.5 rounded-xl border transition ${config.calipers === c.id ? accentBorder : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
                                     <span class="w-4 h-4 rounded-full border border-white/30 shrink-0" style="background:${c.hex}" aria-hidden="true"></span>
                                     <div class="text-left min-w-0">
                                         <div class="text-xs font-bold leading-tight truncate">${c.name}</div>
@@ -6679,35 +7343,42 @@
                     </div>
                 `;
             } else if (activeTab === 'aero') {
+                const porsche = isPorsche();
+                const accentBorder = porsche ? 'bg-amber-500/15 border-amber-400 text-white' : 'bg-sky-500/15 border-sky-400 text-white';
+                const accentText = porsche ? 'text-amber-300' : 'text-sky-400';
                 container.innerHTML = `
                     <div>
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Air Suspension Stance</h2>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">${porsche ? 'PASM Track Chassis' : 'Air Suspension Stance'}</h2>
                         <div class="space-y-2">
-                            ${getAvailableSuspensions(config.model).map(s => `
+                            ${getAvailableSuspensions(config.model).map(s => {
+                                const label = porsche ? (s.id === 'lowered' ? 'Clubsport Track Lowered (-30 mm)' : 'PASM Sport Standard') : s.name;
+                                return `
                                 <button type="button" onclick="window.updateConfig({ suspension: '${s.id}' })" aria-pressed="${config.suspension === s.id}"
-                                    class="game-btn touch-target w-full flex items-center justify-between p-3 rounded-2xl border transition ${config.suspension === s.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
-                                    <span class="text-xs font-bold">${s.name}</span>
-                                    <span class="text-xs font-telemetry text-sky-400">${s.price ? '+' + formatMoney(s.price) : 'Included'}</span>
+                                    class="game-btn touch-target w-full flex items-center justify-between p-3 rounded-2xl border transition ${config.suspension === s.id ? accentBorder : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                                    <span class="text-xs font-bold">${label}</span>
+                                    <span class="text-xs font-telemetry ${accentText}">${s.price ? '+' + formatMoney(s.price) : 'Included'}</span>
                                 </button>
-                            `).join('')}
+                                `;
+                            }).join('')}
                         </div>
                     </div>
 
                     <div>
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Aero Upgrades</h2>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">${porsche ? 'Weissach Active Aero & Exhaust' : 'Aero Upgrades'}</h2>
                         <button type="button" onclick="window.updateConfig({ spoiler: !config.spoiler })" aria-pressed="${config.spoiler}"
-                            class="game-btn touch-target w-full flex items-center justify-between p-3.5 rounded-2xl border transition ${config.spoiler ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
+                            class="game-btn touch-target w-full flex items-center justify-between p-3.5 rounded-2xl border transition ${config.spoiler ? accentBorder : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'}">
                             <div class="text-left">
-                                <div class="text-xs font-bold">Carbon Fiber Rear Spoiler</div>
-                                <div class="text-[11px] text-slate-300">Improves high-speed stability & 0–100 traction</div>
+                                <div class="text-xs font-bold">${porsche ? 'DRS Swan-Neck Aero & Titanium Exhaust' : 'Carbon Fiber Rear Spoiler'}</div>
+                                <div class="text-[11px] text-slate-300">${porsche ? 'Gloss exposed CFRP finish • 860 kg peak downforce' : 'Improves high-speed stability & 0–100 traction'}</div>
                             </div>
-                            <div class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ml-2 ${config.spoiler ? 'bg-sky-500 text-slate-950' : 'bg-white/10 text-slate-200'}">
-                                ${config.spoiler ? 'INSTALLED' : '+$1,500'}
+                            <div class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ml-2 ${config.spoiler ? (porsche ? 'bg-amber-400 text-slate-950' : 'bg-sky-500 text-slate-950') : 'bg-white/10 text-slate-200'}">
+                                ${config.spoiler ? 'INSTALLED' : (porsche ? '+$4,500' : '+$1,500')}
                             </div>
                         </button>
                     </div>
                 `;
             } else if (activeTab === 'scene') {
+                const porsche = isPorsche();
                 container.innerHTML = `
                     <div>
                         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Showroom Atmosphere</h2>
@@ -6739,7 +7410,7 @@
                         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Exterior Lighting</h2>
                         <button type="button" onclick="window.updateConfig({ headlights: !config.headlights })" aria-pressed="${config.headlights}"
                             class="game-btn touch-target w-full flex items-center justify-between p-3 rounded-2xl border transition ${config.headlights ? 'bg-amber-500/15 border-amber-400/60 text-white' : 'bg-white/5 border-white/10 text-slate-200'}">
-                            <span class="text-xs font-bold">LED Matrix Headlights & Taillights</span>
+                            <span class="text-xs font-bold">${porsche ? 'LED-Matrix PDLS+ Headlights & 992 Lightbar' : 'LED Matrix Headlights & Taillights'}</span>
                             <span class="text-xs font-bold ${config.headlights ? 'text-amber-300' : 'text-slate-300'}">${config.headlights ? 'ON' : 'OFF'}</span>
                         </button>
                     </div>
@@ -6927,12 +7598,20 @@
                 return;
             }
             const patch = { model: modelId };
+            const wasPorsche = config.model === 'porsche911';
             if (modelId === 'cybertruck' && config.model !== 'cybertruck') {
                 patch.paint = 'steel';
                 patch.wheels = 'cyber';
+                if (wasPorsche) { patch.wrap = 'none'; patch.calipers = 'red'; }
             } else if (modelId === 'porsche911' && config.model !== 'porsche911') {
-                patch.paint = 'white';
+                patch.paint = 'p_white';
                 patch.wrap = 'none';
+                patch.calipers = 'red';
+                patch.wheelColor = 'stock';
+            } else if (wasPorsche && modelId !== 'porsche911') {
+                if (!PAINTS.some(p => p.id === config.paint)) patch.paint = 'red';
+                if (!WRAPS.some(w => w.id === config.wrap)) patch.wrap = 'none';
+                if (!CALIPERS.some(c => c.id === config.calipers)) patch.calipers = 'red';
             }
             updateConfig(patch);
             if (activeCamPreset === 'interior') setCameraPreset('interior');
@@ -7019,9 +7698,10 @@
             if (includeWatermark) {
                 const m = MODELS[config.model];
                 const stats = computeStats();
-                const paintObj = PAINTS.find(p => p.id === config.paint) || PAINTS[0];
-                const wrapObj = WRAPS.find(wObj => wObj.id === config.wrap) || WRAPS[0];
-                const styleLabel = config.wrap !== 'none' ? `${wrapObj.name} Wrap` : paintObj.name;
+                const porsche = isPorsche();
+                const paintObj = getActivePaintObj();
+                const wrapObj = getActiveWrapObj();
+                const styleLabel = config.wrap !== 'none' ? wrapObj.name : paintObj.name;
                 const trimLabel = getTrimLabel();
 
                 const scale = Math.max(0.75, Math.min(1.6, w / 1280));
@@ -7068,7 +7748,8 @@
 
                 ctx.fillStyle = '#94a3b8';
                 ctx.font = `600 ${Math.round(11.5 * scale)}px Orbitron, sans-serif`;
-                ctx.fillText(`${stats.zeroToHundred.toFixed(2)}s 0–100  |  ${stats.topSpeed} km/h  |  ${stats.range} km`, rx, barY + Math.round(58 * scale));
+                const thirdMetric = porsche ? `${stats.downforce} kg Downforce` : `${stats.range} km`;
+                ctx.fillText(`${stats.zeroToHundred.toFixed(2)}s 0–100  |  ${stats.topSpeed} km/h  |  ${thirdMetric}`, rx, barY + Math.round(58 * scale));
                 ctx.restore();
             }
 
@@ -7245,30 +7926,36 @@
             const randModel = pick(unlockedModelIds);
             const randPerf = Math.random() > 0.45;
             const randLwb = !randPerf && !!MODELS[randModel].lwbGlbPaths && Math.random() > 0.5;
+            const randIsPorsche = randModel === 'porsche911';
             config = {
                 model: randModel,
                 performance: randPerf,
                 longWheelbase: randLwb,
-                paint: pick(PAINTS).id,
+                paint: pick(randIsPorsche ? PORSCHE_PAINTS : PAINTS).id,
                 finish: pick(FINISHES).id,
-                wrap: pick(WRAPS).id,
+                wrap: pick(randIsPorsche ? PORSCHE_WRAPS : WRAPS).id,
                 interiorColor: pick(INTERIOR_COLORS).id,
                 interiorTrim: pick(INTERIOR_TRIMS).id,
                 steering: pick(STEERING_OPTIONS).id,
-                ambientLight: pick(AMBIENT_LIGHTS).id,
+                ambientLight: pick(randIsPorsche ? PORSCHE_AMBIENT_LIGHTS : AMBIENT_LIGHTS).id,
                 wheels: pick(WHEELS).id,
-                calipers: pick(CALIPERS).id,
+                wheelColor: pick(WHEEL_COLORS).id,
+                calipers: pick(randIsPorsche ? PORSCHE_CALIPERS : CALIPERS).id,
                 tint: pick(TINTS).id,
                 spoiler: Math.random() > 0.4,
                 suspension: pick(getAvailableSuspensions(randModel)).id,
                 underglow: pick(UNDERGLOWS).id,
                 headlights: true,
-                env: config.env
+                env: config.env,
+                porscheCage: pick(PORSCHE_CAGES).id,
+                porscheSeats: pick(PORSCHE_SEATS).id,
+                porscheTrim: pick(PORSCHE_TRIMS).id,
+                porscheWheels: pick(PORSCHE_WHEELS).id
             };
             loadOrRebuildCar(getActiveAssetKey(config) !== prevAssetKey);
             updateSpecsUI();
             renderTabContent();
-            showToast('🎲 Generated custom Tesle build!');
+            showToast(randIsPorsche ? '🏁 Generated custom Porsche 911 GT3 RS spec!' : '🎲 Generated custom Tesle build!');
         }
 
         function updateSpinBtnUI() {
@@ -7450,18 +8137,30 @@
                     const cashEl = document.getElementById('hud-cash');
                     if (cashEl) cashEl.textContent = cash.toLocaleString('en-US');
                 }
-                if (q.get('model') && MODELS[q.get('model')] && isModelUnlocked(q.get('model'))) config.model = q.get('model');
+                if (q.get('model') && MODELS[q.get('model')] && isModelUnlocked(q.get('model'))) {
+                    config.model = q.get('model');
+                    if (config.model === 'porsche911' && !q.get('paint')) config.paint = 'p_white';
+                }
                 if (q.get('perf') === '1' || q.get('performance') === '1') { config.performance = true; config.longWheelbase = false; }
                 if (q.get('perf') === '0' || q.get('performance') === '0') config.performance = false;
                 if (q.get('lwb') === '1' || q.get('variant') === 'lwb') { config.longWheelbase = true; config.performance = false; }
-                if (q.get('paint') && PAINTS.some(p => p.id === q.get('paint'))) config.paint = q.get('paint');
-                if (q.get('wrap') && WRAPS.some(w => w.id === q.get('wrap'))) config.wrap = q.get('wrap');
+                const allPaints = [...PAINTS, ...PORSCHE_PAINTS];
+                const allWraps = [...WRAPS, ...PORSCHE_WRAPS];
+                const allCalipers = [...CALIPERS, ...PORSCHE_CALIPERS];
+                if (q.get('paint') && allPaints.some(p => p.id === q.get('paint'))) config.paint = q.get('paint');
+                if (q.get('wrap') && allWraps.some(w => w.id === q.get('wrap'))) config.wrap = q.get('wrap');
                 if (q.get('finish') && FINISHES.some(f => f.id === q.get('finish'))) config.finish = q.get('finish');
                 if (q.get('interior') && INTERIOR_COLORS.some(i => i.id === q.get('interior'))) config.interiorColor = q.get('interior');
                 if (q.get('trim') && INTERIOR_TRIMS.some(t => t.id === q.get('trim'))) config.interiorTrim = q.get('trim');
                 if (q.get('steering') && STEERING_OPTIONS.some(s => s.id === q.get('steering'))) config.steering = q.get('steering');
                 if (q.get('ambient') && AMBIENT_LIGHTS.some(a => a.id === q.get('ambient'))) config.ambientLight = q.get('ambient');
                 if (q.get('wheels') && WHEELS.some(w => w.id === q.get('wheels'))) config.wheels = q.get('wheels');
+                if (q.get('wheelColor') && WHEEL_COLORS.some(wc => wc.id === q.get('wheelColor'))) config.wheelColor = q.get('wheelColor');
+                if (q.get('calipers') && allCalipers.some(c => c.id === q.get('calipers'))) config.calipers = q.get('calipers');
+                if (q.get('porscheCage') && PORSCHE_CAGES.some(c => c.id === q.get('porscheCage'))) config.porscheCage = q.get('porscheCage');
+                if (q.get('porscheSeats') && PORSCHE_SEATS.some(s => s.id === q.get('porscheSeats'))) config.porscheSeats = q.get('porscheSeats');
+                if (q.get('porscheTrim') && PORSCHE_TRIMS.some(t => t.id === q.get('porscheTrim'))) config.porscheTrim = q.get('porscheTrim');
+                if (q.get('porscheWheels') && PORSCHE_WHEELS.some(w => w.id === q.get('porscheWheels'))) config.porscheWheels = q.get('porscheWheels');
                 if (q.get('suspension') && getAvailableSuspensions(config.model).some(s => s.id === q.get('suspension'))) config.suspension = q.get('suspension');
                 if (q.get('underglow') && UNDERGLOWS.some(g => g.id === q.get('underglow'))) config.underglow = q.get('underglow');
                 if (q.get('headlights') === '0') config.headlights = false;
